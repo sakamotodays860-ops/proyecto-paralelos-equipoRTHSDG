@@ -1,3 +1,5 @@
+import { PHYSICS_CONFIG } from './PhysicsConfig.js';
+
 function crossedForward(previous, current, target) {
   if (current >= previous) return target > previous && target <= current;
   return target > previous || target <= current;
@@ -35,21 +37,30 @@ export class RampSystem {
       car.position.y = surfaceHeight;
       return this.state;
     }
-    const safeDelta = Math.min(delta, 0.05);
-    this.airTime += safeDelta;
+    const safeDelta = Math.max(
+      0,
+      Math.min(delta, PHYSICS_CONFIG.maxFrameDeltaSeconds)
+    );
+    const substeps = Math.max(
+      1,
+      Math.ceil(safeDelta / PHYSICS_CONFIG.substepSeconds)
+    );
+    const substep = safeDelta / substeps;
     if (this.state === 'LAUNCHING') this.state = 'AIRBORNE';
-    this.verticalVelocity -= 17 * safeDelta;
-    this.airOffset += this.verticalVelocity * safeDelta;
-    car.position.y = surfaceHeight + this.airOffset;
-
-    if (this.verticalVelocity <= 0) this.state = 'LANDING';
-    if (this.airOffset <= 0) {
-      car.position.y = surfaceHeight;
-      this.verticalVelocity = 0;
-      this.state = 'GROUNDED';
-      this.airTime = 0;
-      this.airOffset = 0;
+    for (let index = 0; index < substeps; index += 1) {
+      this.airTime += substep;
+      this.verticalVelocity -= 17 * substep;
+      this.airOffset += this.verticalVelocity * substep;
+      if (this.verticalVelocity <= 0) this.state = 'LANDING';
+      if (this.airOffset <= 0) {
+        this.airOffset = 0;
+        this.verticalVelocity = 0;
+        this.state = 'GROUNDED';
+        this.airTime = 0;
+        break;
+      }
     }
+    car.position.y = surfaceHeight + this.airOffset;
     return this.state;
   }
 

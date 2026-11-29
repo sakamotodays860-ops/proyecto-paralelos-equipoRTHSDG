@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "source": "Nominatim search API, OpenStreetMap data",
+  "retrievedAt": "2026-11-23",
+  "license": "ODbL-1.0",
+  "queries": [
+    {
+      "query": "Rotonda Los Libertadores, Yacuiba, Tarija, Bolivia",
+      "resultCount": 2,
+      "candidates": [
+        {"osmType": "way", "osmId": 443783947, "name": "Rotonda de los Libertadores", "feature": "leisure=park; barrier=traffic_island", "lat": -21.9948135, "lon": -63.6734675},
+        {"osmType": "way", "osmId": 46860941, "name": "Rotonda de los Libertadores", "feature": "highway=trunk; junction=roundabout; ref=F9", "lat": -21.9946786, "lon": -63.6736472}
+      ],
+      "selection": "Keep the traffic island and road ring as distinct OSM features; the driving approach uses connected way 1482120643 from node 3406353322."
+    },
+    {
+      "query": "Campo Pajoso, Tarija, Bolivia",
+      "resultCount": 3,
+      "candidates": [
+        {"osmType": "node", "osmId": 1809259704, "name": "Campo Pajoso", "feature": "place=village", "lat": -21.9065395, "lon": -63.6298378},
+        {"osmType": "way", "osmId": 419483496, "name": "Campo Pajoso", "feature": "landuse=residential", "lat": -21.9063596, "lon": -63.6290074},
+        {"osmType": "way", "osmId": 172208925, "name": "Campo Pajoso", "feature": "waterway=stream", "lat": -21.9131693, "lon": -63.6281216}
+      ],
+      "selection": "The place node identifies the named village; it is not the 300 m prototype destination."
+    },
+    {
+      "query": "Mercado Petrolero, Yacuiba, Bolivia",
+      "resultCount": 0,
+      "candidates": [],
+      "selection": "No direct Nominatim match."
+    },
+    {
+      "query": "Mercado Campesino, Yacuiba, Bolivia",
+      "resultCount": 1,
+      "candidates": [
+        {"osmType": "way", "osmId": 628810849, "name": "Mercado Campesino", "feature": "building=yes; shop=supermarket", "lat": -22.0030422, "lon": -63.6757103, "objectTimestamp": "2018-09-28T14:08:06Z"}
+      ],
+      "selection": "Candidate only. Its identity and currency as the newer Mercado Petrolero must be confirmed locally."
+    },
+    {
+      "query": "Plaza 12 de Agosto, Yacuiba, Bolivia",
+      "resultCount": 3,
+      "candidates": [
+        {"osmType": "way", "osmId": 333201692, "name": "Plaza 12 de Agosto", "feature": "leisure=park; operator=GAMY", "lat": -22.0137695, "lon": -63.6778352, "objectTimestamp": "2020-12-15T18:10:45Z"},
+        {"osmType": "way", "osmId": 353674303, "name": "Plaza 12 de Agosto", "feature": "Palmar Chico, Yacuiba municipality", "lat": -21.8787524, "lon": -63.614804}
+      ],
+      "selection": "Use the feature explicitly placed in Yacuiba city; do not conflate it with the namesake in Palmar Chico."
+    }
+  ],
+  "note": "Search results are OSM geocoding candidates, not field verification. Raw map snapshots and timestamps are retained under geography/raw/."
+}

@@ -1,0 +1,5 @@
+[ 38%] Built target neon_rush_core
+[ 69%] Built target neon_rush_tests
+[ 69%] Built target neon_rush_api
+[100%] Built target neon_rush_mpi_tests
+[ 92%] Built target neon_rush_sim

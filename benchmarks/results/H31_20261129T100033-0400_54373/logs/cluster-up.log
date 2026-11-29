@@ -1,0 +1,86 @@
+ Image neon-rush-mpi:local Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 593B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.00kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/ubuntu:24.04
+#3 DONE 0.5s
+
+#4 [ 1/13] FROM docker.io/library/ubuntu:24.04@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b
+#4 resolve docker.io/library/ubuntu:24.04@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 1.29kB done
+#5 DONE 0.0s
+
+#6 [ 8/13] COPY backend/tests/ /opt/neon-rush/backend/tests/
+#6 CACHED
+
+#7 [ 7/13] COPY backend/src/ /opt/neon-rush/backend/src/
+#7 CACHED
+
+#8 [10/13] COPY infrastructure/mpi-cluster/scripts/cluster-entrypoint.sh /usr/local/bin/cluster-entrypoint
+#8 CACHED
+
+#9 [ 5/13] COPY backend/CMakeLists.txt backend/README.md /opt/neon-rush/backend/
+#9 CACHED
+
+#10 [11/13] COPY infrastructure/mpi-cluster/scripts/run-mpi.sh /usr/local/bin/run-mpi
+#10 CACHED
+
+#11 [ 9/13] COPY infrastructure/mpi-cluster/config/hostfile /etc/neon-rush/hostfile
+#11 CACHED
+
+#12 [12/13] RUN chmod 0755 /usr/local/bin/cluster-entrypoint /usr/local/bin/run-mpi     && cmake -S /opt/neon-rush/backend -B /opt/neon-rush/build       -DCMAKE_BUILD_TYPE=Release       -DMPI_CXX_COMPILER=/usr/bin/mpicxx     && cmake --build /opt/neon-rush/build --parallel     && test -x /opt/neon-rush/build/neon_rush_api     && chown -R neon:neon /opt/neon-rush
+#12 CACHED
+
+#13 [ 4/13] WORKDIR /opt/neon-rush
+#13 CACHED
+
+#14 [ 3/13] RUN useradd --create-home --shell /bin/bash neon     && mkdir -p /etc/neon-rush /opt/neon-rush
+#14 CACHED
+
+#15 [ 6/13] COPY backend/include/ /opt/neon-rush/backend/include/
+#15 CACHED
+
+#16 [ 2/13] RUN apt-get update     && apt-get install -y --no-install-recommends       build-essential       ca-certificates       cmake       iproute2       iputils-ping       libopenmpi-dev       openmpi-bin       openssh-client       openssh-server     && rm -rf /var/lib/apt/lists/*
+#16 CACHED
+
+#17 [13/13] RUN OMPI_MCA_rmaps_base_oversubscribe=1     ctest --test-dir /opt/neon-rush/build --output-on-failure
+#17 CACHED
+
+#18 exporting to image
+#18 exporting layers done
+#18 exporting manifest sha256:264e76f1bc4047c2d6daff43aa42ce4f628c613764d5634367d36ec44026007e done
+#18 exporting config sha256:ff04ff50a27a2c22403d71074f4896292687d1633b1943495ce7f274e3348c6d done
+#18 exporting attestation manifest sha256:2488aa76fa695d2523b677e69ea8001d4094941096d16e872baf7ebf0438ca43 0.0s done
+#18 exporting manifest list sha256:3378b0db4379c9869fe68b257a032cf26f7bd3099d1d8c038d5aff2663b3d5d9 0.0s done
+#18 naming to docker.io/library/neon-rush-mpi:local done
+#18 unpacking to docker.io/library/neon-rush-mpi:local done
+#18 DONE 0.1s
+
+#19 resolving provenance for metadata file
+#19 DONE 0.0s
+ Image neon-rush-mpi:local Built
+ Container mpi-cluster-node1-1 Running
+ Container mpi-cluster-node2-1 Running
+ Container mpi-cluster-node3-1 Running
+ Container mpi-cluster-node1-1 Waiting
+ Container mpi-cluster-node1-1 Waiting
+ Container mpi-cluster-node1-1 Healthy
+ Container mpi-cluster-node1-1 Healthy
+ Container mpi-cluster-node1-1 Waiting
+ Container mpi-cluster-node2-1 Waiting
+ Container mpi-cluster-node3-1 Waiting
+ Container mpi-cluster-node2-1 Healthy
+ Container mpi-cluster-node1-1 Healthy
+ Container mpi-cluster-node3-1 Healthy
+NAME                  IMAGE                                                                     COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+mpi-cluster-node1-1   sha256:5cda0432d76d7c18c1e5d13e097d7487467ee95a638754eed7c157554d559ff0   "/usr/local/bin/clus…"   node1     18 minutes ago   Up 18 minutes (healthy)
+mpi-cluster-node2-1   sha256:5cda0432d76d7c18c1e5d13e097d7487467ee95a638754eed7c157554d559ff0   "/usr/local/bin/clus…"   node2     18 minutes ago   Up 18 minutes (healthy)
+mpi-cluster-node3-1   sha256:5cda0432d76d7c18c1e5d13e097d7487467ee95a638754eed7c157554d559ff0   "/usr/local/bin/clus…"   node3     18 minutes ago   Up 18 minutes (healthy)

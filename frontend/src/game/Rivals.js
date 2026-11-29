@@ -9,6 +9,7 @@ import {
 } from './Track.js';
 import { getTrackDefinition } from './TrackCatalog.js';
 import { getDifficultyConfig } from './Difficulty.js';
+import { PHYSICS_CONFIG } from './PhysicsConfig.js';
 
 export class Rivals {
   constructor(scene, {
@@ -454,6 +455,7 @@ export class Rivals {
       (target.x - rival.mesh.position.x) * positionAlpha;
     rival.mesh.position.z +=
       (target.z - rival.mesh.position.z) * positionAlpha;
+    rival.mesh.position.y = target.y;
 
     const nextPosition = this.getLanePoint(
       rival.progress + 0.001,
@@ -478,23 +480,33 @@ export class Rivals {
   }
 
   update(delta, player, obstacles = [], playerSpeed = 0, totalLaps = 3) {
-    const safeDelta = Math.min(delta, 0.05);
+    const safeDelta = Math.max(
+      0,
+      Math.min(delta, PHYSICS_CONFIG.maxFrameDeltaSeconds)
+    );
+    const steps = Math.max(
+      1,
+      Math.ceil(safeDelta / PHYSICS_CONFIG.substepSeconds)
+    );
+    const substep = safeDelta / steps;
 
-    for (const rival of this.cars) {
-      if (rival.finished) continue;
+    for (let step = 0; step < steps; step += 1) {
+      for (const rival of this.cars) {
+        if (rival.finished) continue;
 
-      rival.speedScale = Math.min(
-        1,
-        rival.speedScale + safeDelta * 0.16
-      );
-      this.updateRival(
-        rival,
-        safeDelta,
-        player,
-        playerSpeed,
-        obstacles,
-        totalLaps
-      );
+        rival.speedScale = Math.min(
+          1,
+          rival.speedScale + substep * 0.16
+        );
+        this.updateRival(
+          rival,
+          substep,
+          player,
+          playerSpeed,
+          obstacles,
+          totalLaps
+        );
+      }
     }
   }
 

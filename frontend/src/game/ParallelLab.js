@@ -77,6 +77,7 @@ export function mountParallelLab(
   const stepsElement = root.querySelector('#parallelSteps');
   const simulateButton = root.querySelector('#runParallelTest');
   const output = root.querySelector('#parallelResult');
+  const loadingElement = root.querySelector('#parallelLoading');
   const localMessage = root.querySelector('#localModeMessage');
   let running = false;
   let requestSequence = 0;
@@ -95,6 +96,8 @@ export function mountParallelLab(
     if (running || modeElement.value === 'local') return;
 
     running = true;
+    if (loadingElement) loadingElement.hidden = false;
+    output?.setAttribute('aria-busy', 'true');
     simulateButton.disabled = true;
     setConnectionStatus(statusElement, 'simulando');
     setStatus('simulating');
@@ -139,6 +142,8 @@ export function mountParallelLab(
     } finally {
       running = false;
       activeController = null;
+      if (loadingElement) loadingElement.hidden = true;
+      output?.setAttribute('aria-busy', 'false');
       if (!destroyed) onModeChange();
     }
   };

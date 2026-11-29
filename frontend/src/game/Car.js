@@ -10,7 +10,8 @@ const SHARED_GEOMETRIES = Object.freeze({
   spoke: new THREE.BoxGeometry(0.045, 0.39, 0.055),
   arch: new THREE.TorusGeometry(0.53, 0.085, 8, 24, Math.PI),
   counterweight: new THREE.CylinderGeometry(0.1, 0.16, 0.38, 12),
-  wheelAxis: new THREE.CylinderGeometry(0.09, 0.1, 0.22, 12)
+  wheelAxis: new THREE.CylinderGeometry(0.09, 0.1, 0.22, 12),
+  turnSignal: new THREE.BoxGeometry(0.13, 0.09, 0.075)
 });
 
 const SHARED_MATERIALS = Object.freeze({
@@ -152,6 +153,7 @@ export function createCar(vehicleId = 'neon-starter', options = {}) {
   car.userData.wheelAssemblies = [];
   car.userData.frontWheels = [];
   car.userData.brakeLights = [];
+  car.userData.turnSignalMaterials = { left: [], right: [] };
   car.userData.nitroLights = [];
   car.userData.wheelbase = vehicle.wheelbase;
 
@@ -320,6 +322,14 @@ export function createCar(vehicleId = 'neon-starter', options = {}) {
     );
     car.userData.brakeLights.push(brake.material);
   }
+  for (const side of [-1, 1]) {
+    for (const z of [noseZ + 0.04, halfLength - 0.04]) {
+      const material = new THREE.MeshStandardMaterial({ color: 0x70430d, emissive: 0xffa313, emissiveIntensity: 0.08,
+        roughness: 0.45, metalness: 0.1 });
+      addMesh(car, SHARED_GEOMETRIES.turnSignal, material, [side * vehicle.width * 0.43, 0.62, z]);
+      car.userData.turnSignalMaterials[side < 0 ? 'left' : 'right'].push(material);
+    }
+  }
 
   const frontBumper = addMesh(
     car,
@@ -422,9 +432,26 @@ export function createCar(vehicleId = 'neon-starter', options = {}) {
   return car;
 }
 
+const SHARED_GEOMETRY_SET = new Set(Object.values(SHARED_GEOMETRIES));
+const SHARED_MATERIAL_SET = new Set(Object.values(SHARED_MATERIALS));
+
+/** Release only per-instance resources; wheel assets are shared by all cars. */
+export function disposeCarVisuals(car) {
+  if (!car) return;
+  car.traverse((object) => {
+    if (object.geometry && !SHARED_GEOMETRY_SET.has(object.geometry)) object.geometry.dispose();
+    if (object.material) {
+      for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
+        if (!SHARED_MATERIAL_SET.has(material)) material.dispose();
+      }
+    }
+  });
+  car.removeFromParent();
+}
+
 export function updateCarVisuals(
   car,
-  { delta = 0, speed = 0, steering = 0, braking = false, nitro = false } = {}
+  { delta = 0, speed = 0, steering = 0, braking = false, nitro = false, signal = 'off', hazards = false, signalBlinkTime = 0 } = {}
 ) {
   if (!car?.userData?.wheelAssemblies) return;
   const distancePerSecond = Math.abs(speed) * 60;
@@ -439,6 +466,11 @@ export function updateCarVisuals(
   }
   for (const material of car.userData.nitroLights) {
     material.opacity = nitro ? 0.94 : 0;
+  }
+  const blinkOn = Math.floor((Math.max(0, signalBlinkTime) % 1) / 0.45) === 0;
+  for (const side of ['left', 'right']) {
+    const active = hazards || signal === side;
+    for (const material of car.userData.turnSignalMaterials?.[side] ?? []) material.emissiveIntensity = active && blinkOn ? 3 : 0.08;
   }
   car.scale.y = 1 + (nitro ? 0.018 : 0);
 }

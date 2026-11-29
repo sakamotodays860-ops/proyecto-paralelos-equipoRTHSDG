@@ -1,0 +1,24 @@
+{
+  "retrievedAt": "2026-11-23T18:25:44.035616+00:00",
+  "license": "ODbL-1.0",
+  "results": [
+    {
+      "id": "ruta9",
+      "path": "geography/raw/ruta9/prototype-map.osm",
+      "status": "cached",
+      "bytes": 167401
+    },
+    {
+      "id": "mercado-petrolero",
+      "path": "geography/raw/mercado-petrolero/candidate-map.osm",
+      "status": "cached",
+      "bytes": 220323
+    },
+    {
+      "id": "centro-yacuiba",
+      "path": "geography/raw/centro-yacuiba/plaza-map.osm",
+      "status": "cached",
+      "bytes": 280409
+    }
+  ]
+}

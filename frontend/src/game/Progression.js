@@ -175,7 +175,7 @@ export function validateProgressionState(input, timestamp = Date.now()) {
   const defaults = createProgressionState(timestamp);
   if (!input || input.version !== PROGRESSION_VERSION) return defaults;
   const date = utcDate(timestamp);
-  if (input.dailyDate !== date) return defaults;
+  const sameDay = input.dailyDate === date;
   const challengeProgress = Object.fromEntries(
     CHALLENGES.map(({ id }) => {
       const progress = Number(input.challengeProgress?.[id]);
@@ -183,7 +183,7 @@ export function validateProgressionState(input, timestamp = Date.now()) {
     })
   );
   const dailyMissions = defaults.dailyMissions.map((mission) => {
-    const previous = Array.isArray(input.dailyMissions)
+    const previous = sameDay && Array.isArray(input.dailyMissions)
       ? input.dailyMissions.find((item) => item.id === mission.id)
       : null;
     const definition = DAILY_MISSION_POOL.find(({ id }) => id === mission.id);

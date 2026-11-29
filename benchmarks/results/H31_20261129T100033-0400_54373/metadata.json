@@ -1,0 +1,23 @@
+{
+  "campaign_id": "H31_20261129T100033-0400_54373",
+  "started_at": "2026-11-29T10:00:33-04:00",
+  "host_cpu": "Intel(R) Core(TM) i5-1035G1 CPU @ 1.00GHz",
+  "host_os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+  "docker_openmpi": "Docker Engine: 29.9.2\nDocker Compose: 5.6.1\nMPI container OS: Ubuntu 24.04\nOpenMPI: Open MPI v4.1.6\n",
+  "vehicles": 1000,
+  "steps": 1000,
+  "delta_time_seconds": 0.016666666666666666,
+  "repetitions_per_configuration": 5,
+  "openmp_threads": [
+    1,
+    2,
+    4
+  ],
+  "mpi_processes": [
+    1,
+    2,
+    3
+  ],
+  "mpi_topology_note": "Tres contenedores comparten una sola computadora física.",
+  "compose_project": "mpi-cluster"
+}

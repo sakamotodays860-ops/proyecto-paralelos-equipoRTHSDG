@@ -52,10 +52,7 @@ export function applyRendererQuality(renderer, profileId) {
     Math.min(globalThis.devicePixelRatio || 1, profile.pixelRatio)
   );
   renderer.shadowMap.enabled = profile.shadows;
-  const compatibleShadowType = THREE.PCFSoftShadowMap ?? THREE.PCFShadowMap;
-  if (compatibleShadowType) {
-    renderer.shadowMap.type = compatibleShadowType;
-  }
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.needsUpdate = true;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;

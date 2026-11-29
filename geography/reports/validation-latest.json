@@ -1,0 +1,49 @@
+{
+  "valid": true,
+  "crs": "EPSG:32720",
+  "results": [
+    {
+      "area": "ruta9",
+      "rawBytes": 167401,
+      "nodes": 573,
+      "ways": 100,
+      "roads": 73,
+      "buildings": 5,
+      "invalidFootprints": 0,
+      "invalidRoads": 0,
+      "danglingRefs": 0,
+      "crsRoundTripMaxM": 9.313225746154785e-10,
+      "worldBytes": 195536,
+      "prototypeLengthM": 300.0
+    },
+    {
+      "area": "mercado-petrolero",
+      "rawBytes": 220323,
+      "nodes": 786,
+      "ways": 140,
+      "roads": 87,
+      "buildings": 9,
+      "invalidFootprints": 0,
+      "invalidRoads": 0,
+      "danglingRefs": 0,
+      "crsRoundTripMaxM": 9.313225746154785e-10,
+      "worldBytes": 271309,
+      "prototypeLengthM": null
+    },
+    {
+      "area": "centro-yacuiba",
+      "rawBytes": 280409,
+      "nodes": 906,
+      "ways": 148,
+      "roads": 72,
+      "buildings": 13,
+      "invalidFootprints": 0,
+      "invalidRoads": 0,
+      "danglingRefs": 0,
+      "crsRoundTripMaxM": 9.313225746154785e-10,
+      "worldBytes": 224557,
+      "prototypeLengthM": null
+    }
+  ],
+  "errors": []
+}

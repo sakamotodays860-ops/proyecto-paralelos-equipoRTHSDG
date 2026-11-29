@@ -4,7 +4,23 @@ export const DEFAULT_AUDIO_SETTINGS = Object.freeze({
   master: 70,
   music: 70,
   effects: 80,
-  muted: false
+  engine: 55,
+  environment: 38,
+  muted: false,
+  shuffle: false
+});
+
+const MUSIC_PLAYLIST = Object.freeze({
+  menu: [
+    [164.81, 196, 246.94, 293.66, 220, 261.63, 196, 246.94],
+    [146.83, 174.61, 220, 261.63, 196, 233.08, 174.61, 220],
+    [174.61, 207.65, 261.63, 311.13, 233.08, 277.18, 207.65, 261.63]
+  ],
+  race: [
+    [220, 329.63, 164.81, 293.66, 196, 392, 246.94, 329.63],
+    [196, 293.66, 146.83, 261.63, 220, 349.23, 174.61, 293.66],
+    [246.94, 369.99, 185, 329.63, 220, 440, 196, 349.23]
+  ]
 });
 
 function clamp(value, min, max) {
@@ -31,7 +47,10 @@ export function loadAudioSettings(storage = globalThis.localStorage) {
       master: normalizePercent(parsed?.master, DEFAULT_AUDIO_SETTINGS.master),
       music: normalizePercent(parsed?.music, DEFAULT_AUDIO_SETTINGS.music),
       effects: normalizePercent(parsed?.effects, DEFAULT_AUDIO_SETTINGS.effects),
-      muted: Boolean(parsed?.muted)
+      engine: normalizePercent(parsed?.engine, DEFAULT_AUDIO_SETTINGS.engine),
+      environment: normalizePercent(parsed?.environment, DEFAULT_AUDIO_SETTINGS.environment),
+      muted: Boolean(parsed?.muted),
+      shuffle: Boolean(parsed?.shuffle)
     };
   } catch {
     return { ...DEFAULT_AUDIO_SETTINGS };
@@ -46,7 +65,10 @@ export function saveAudioSettings(settings, storage = globalThis.localStorage) {
     master: normalizePercent(settings?.master, DEFAULT_AUDIO_SETTINGS.master),
     music: normalizePercent(settings?.music, DEFAULT_AUDIO_SETTINGS.music),
     effects: normalizePercent(settings?.effects, DEFAULT_AUDIO_SETTINGS.effects),
-    muted: Boolean(settings?.muted)
+    engine: normalizePercent(settings?.engine, DEFAULT_AUDIO_SETTINGS.engine),
+    environment: normalizePercent(settings?.environment, DEFAULT_AUDIO_SETTINGS.environment),
+    muted: Boolean(settings?.muted),
+    shuffle: Boolean(settings?.shuffle)
   };
 
   try {
@@ -68,11 +90,18 @@ export class AudioManager {
     this.masterGain = null;
     this.musicGain = null;
     this.effectsGain = null;
+    this.engineBus = null;
+    this.environmentGain = null;
     this.engineOsc = null;
     this.engineGain = null;
     this.engineFilter = null;
+    this.trafficOsc = null; this.trafficGain = null; this.trafficFilter = null;
+    this.ambientOsc = null; this.ambientGain = null; this.ambientFilter = null;
+    this.hornOscillators = null; this.hornGain = null; this.hornFilter = null;
+    this.audioState = { hornActive: false, engineActive: false, trafficSources: 0, ambientProfile: null };
     this.musicTimer = null;
     this.musicMode = null;
+    this.musicPlaylistIndex = { menu: 0, race: 0 };
     this.lastSoundAt = new Map();
   }
 
@@ -88,6 +117,9 @@ export class AudioManager {
     return this.settings.muted ? 0 : this.settings.effects / 100;
   }
 
+  get engineVolume() { return this.settings.muted ? 0 : this.settings.engine / 100; }
+  get environmentVolume() { return this.settings.muted ? 0 : this.settings.environment / 100; }
+
   ensureContext() {
     const AudioCtor = globalThis.AudioContext || globalThis.webkitAudioContext;
     if (!AudioCtor) return null;
@@ -96,11 +128,17 @@ export class AudioManager {
       this.masterGain = this.context.createGain();
       this.musicGain = this.context.createGain();
       this.effectsGain = this.context.createGain();
+      this.engineBus = this.context.createGain();
+      this.environmentGain = this.context.createGain();
       this.masterGain.gain.value = this.masterVolume;
       this.musicGain.gain.value = this.musicVolume;
       this.effectsGain.gain.value = this.effectsVolume;
+      this.engineBus.gain.value = this.engineVolume;
+      this.environmentGain.gain.value = this.environmentVolume;
       this.musicGain.connect(this.masterGain);
       this.effectsGain.connect(this.masterGain);
+      this.engineBus.connect(this.masterGain);
+      this.environmentGain.connect(this.masterGain);
       this.masterGain.connect(this.context.destination);
     }
     return this.context;
@@ -119,6 +157,11 @@ export class AudioManager {
     return true;
   }
 
+  async suspend() {
+    if (!this.context || this.context.state !== 'running' || typeof this.context.suspend !== 'function') return false;
+    try { await this.context.suspend(); return this.context.state === 'suspended'; } catch { return false; }
+  }
+
   applySettings(nextSettings = {}) {
     const resolved = {
       ...DEFAULT_AUDIO_SETTINGS,
@@ -127,7 +170,10 @@ export class AudioManager {
       master: normalizePercent(nextSettings.master ?? this.settings.master, DEFAULT_AUDIO_SETTINGS.master),
       music: normalizePercent(nextSettings.music ?? this.settings.music, DEFAULT_AUDIO_SETTINGS.music),
       effects: normalizePercent(nextSettings.effects ?? this.settings.effects, DEFAULT_AUDIO_SETTINGS.effects),
-      muted: Boolean(nextSettings.muted ?? this.settings.muted)
+      engine: normalizePercent(nextSettings.engine ?? this.settings.engine, DEFAULT_AUDIO_SETTINGS.engine),
+      environment: normalizePercent(nextSettings.environment ?? this.settings.environment, DEFAULT_AUDIO_SETTINGS.environment),
+      muted: Boolean(nextSettings.muted ?? this.settings.muted),
+      shuffle: Boolean(nextSettings.shuffle ?? this.settings.shuffle)
     };
 
     this.settings = resolved;
@@ -138,6 +184,8 @@ export class AudioManager {
       this.masterGain.gain.setTargetAtTime(this.masterVolume, now, 0.08);
       this.musicGain.gain.setTargetAtTime(this.musicVolume, now, 0.08);
       this.effectsGain.gain.setTargetAtTime(this.effectsVolume, now, 0.08);
+      this.engineBus.gain.setTargetAtTime(this.engineVolume, now, 0.08);
+      this.environmentGain.gain.setTargetAtTime(this.environmentVolume, now, 0.08);
     }
 
     return { ...this.settings };
@@ -166,7 +214,8 @@ export class AudioManager {
     attack = 0.01,
     release = 0.12,
     filterFrequency = 1200,
-    pan = 0
+    pan = 0,
+    bus = 'effects'
   } = {}) {
     const state = this._safePlay();
     if (!state) return null;
@@ -192,7 +241,7 @@ export class AudioManager {
 
     gainNode.gain.setValueAtTime(0.0001, context.currentTime);
     gainNode.gain.linearRampToValueAtTime(
-      volume * this.effectsVolume,
+      volume,
       context.currentTime + attack
     );
     gainNode.gain.exponentialRampToValueAtTime(
@@ -205,7 +254,11 @@ export class AudioManager {
     oscillator.connect(filterNode);
     filterNode.connect(gainNode);
     gainNode.connect(pannerNode);
-    pannerNode.connect(this.effectsGain ?? this.masterGain);
+    const output = bus === 'music' ? this.musicGain ?? this.masterGain
+      : bus === 'engine' ? this.engineBus ?? this.masterGain
+        : bus === 'environment' ? this.environmentGain ?? this.masterGain
+          : this.effectsGain ?? this.masterGain;
+    pannerNode.connect(output);
 
     oscillator.start(context.currentTime);
     oscillator.stop(context.currentTime + duration + release + 0.05);
@@ -217,9 +270,32 @@ export class AudioManager {
     const cooldownKey = `ui:${kind}`;
     if (this._triggerCooldown(cooldownKey, 80)) return;
 
+    if (kind === 'start') {
+      this.playTone({
+        type: 'sawtooth',
+        frequency: 92,
+        duration: 0.16,
+        volume: 0.055,
+        sweep: 150,
+        attack: 0.008,
+        release: 0.14,
+        filterFrequency: 950
+      });
+      this.playTone({
+        type: 'triangle',
+        frequency: 390,
+        duration: 0.1,
+        volume: 0.035,
+        sweep: 200,
+        attack: 0.006,
+        release: 0.11,
+        filterFrequency: 2100
+      });
+      return;
+    }
+
     const patterns = {
       click: { frequency: 620, duration: 0.06, volume: 0.045, sweep: 90 },
-      start: { frequency: 440, duration: 0.12, volume: 0.07, sweep: 220 },
       reward: { frequency: 760, duration: 0.16, volume: 0.08, sweep: 300 },
       warning: { frequency: 240, duration: 0.18, volume: 0.06, sweep: -40 }
     };
@@ -228,6 +304,49 @@ export class AudioManager {
       type: 'triangle',
       ...config,
       filterFrequency: 1800
+    });
+  }
+
+  playCountdown(number) {
+    const notes = {
+      3: { frequency: 440, sweep: 90 },
+      2: { frequency: 554.37, sweep: 110 },
+      1: { frequency: 659.25, sweep: 130 }
+    };
+    const note = notes[number];
+    if (!note || this.settings.muted) return;
+    this.playTone({
+      type: 'triangle',
+      ...note,
+      duration: 0.18,
+      volume: 0.16,
+      attack: 0.006,
+      release: 0.16,
+      filterFrequency: 2600
+    });
+  }
+
+  playGoSound() {
+    if (this.settings.muted) return;
+    this.playTone({
+      type: 'sawtooth',
+      frequency: 440,
+      sweep: 520,
+      duration: 0.32,
+      volume: 0.28,
+      attack: 0.004,
+      release: 0.36,
+      filterFrequency: 3200
+    });
+    this.playTone({
+      type: 'triangle',
+      frequency: 659.25,
+      sweep: 330,
+      duration: 0.28,
+      volume: 0.19,
+      attack: 0.004,
+      release: 0.3,
+      filterFrequency: 3800
     });
   }
 
@@ -273,11 +392,124 @@ export class AudioManager {
         volume: 0.08,
         sweep: -90,
         filterFrequency: 1100
-      }
+      },
+      horn: {
+        type: 'triangle', frequency: 392, duration: 0.32, volume: 0.11,
+        sweep: 0, filterFrequency: 720
+      },
+      brake: { type: 'sawtooth', frequency: 148, duration: 0.12, volume: 0.035, sweep: -38, filterFrequency: 420 },
+      indicator: { type: 'sine', frequency: 1030, duration: 0.035, volume: 0.022, sweep: -180, filterFrequency: 1450 },
+      educational: { type: 'triangle', frequency: 680, duration: 0.11, volume: 0.045, sweep: 145, filterFrequency: 1800 }
     };
     const config = configMap[kind] ?? configMap.collision;
-    if (this._triggerCooldown(`sfx:${kind}`, kind === 'nitro' ? 110 : 160)) return;
+    const cooldown = kind === 'collision' ? 650 : kind === 'brake' ? 1150 : kind === 'indicator' ? 0 : 160;
+    if (cooldown && this._triggerCooldown(`sfx:${kind}`, cooldown)) return;
     this.playTone(config);
+  }
+
+  startHorn() {
+    const context = this.ensureContext();
+    if (!context || this.settings.muted || this.hornOscillators) return false;
+    const filter = context.createBiquadFilter(), gain = context.createGain();
+    const oscillators = [context.createOscillator(), context.createOscillator()];
+    filter.type = 'bandpass'; filter.frequency.value = 410; filter.Q.value = 1.1;
+    gain.gain.setValueAtTime(0.0001, context.currentTime); gain.gain.setTargetAtTime(0.09, context.currentTime, 0.025);
+    oscillators[0].type = 'triangle'; oscillators[0].frequency.value = 392;
+    oscillators[1].type = 'triangle'; oscillators[1].frequency.value = 493.88;
+    oscillators.forEach((oscillator) => oscillator.connect(filter)); filter.connect(gain);
+    gain.connect(this.effectsGain ?? this.masterGain); oscillators.forEach((oscillator) => oscillator.start());
+    this.hornOscillators = oscillators; this.hornGain = gain; this.hornFilter = filter; this.audioState.hornActive = true;
+    return true;
+  }
+
+  stopHorn() {
+    if (!this.hornOscillators) return;
+    if (this.context && this.hornGain) {
+      this.hornGain.gain.setTargetAtTime(0.0001, this.context.currentTime, 0.035);
+      const stopAt = this.context.currentTime + 0.16;
+      this.hornOscillators.forEach((oscillator) => { try { oscillator.stop(stopAt); } catch { /* stopped already */ } });
+    }
+    this.hornOscillators = null; this.hornGain = null; this.hornFilter = null; this.audioState.hornActive = false;
+  }
+
+  updateDrivingEngine({ speedMps = 0, accelerate = false, gear = 'D', active = true } = {}) {
+    if (!active || this.settings.muted) { this.stopEngine(); return; }
+    const context = this.ensureContext(); if (!context) return;
+    const speed = Math.abs(Number(speedMps) || 0);
+    // Approximation: this prototype exposes neither RPM nor engine load telemetry.
+    const estimatedLoad = accelerate ? 1 : Math.min(0.38, speed / 13);
+    const frequency = (gear === 'R' ? 56 : 48) + estimatedLoad * 72 + Math.min(speed, 15) * 6.2;
+    if (!this.engineOsc) {
+      this.engineOsc = context.createOscillator(); this.engineOsc.type = 'sawtooth';
+      this.engineFilter = context.createBiquadFilter(); this.engineFilter.type = 'lowpass';
+      this.engineGain = context.createGain(); this.engineGain.gain.value = 0.0001;
+      this.engineOsc.connect(this.engineFilter); this.engineFilter.connect(this.engineGain);
+      this.engineGain.connect(this.engineBus ?? this.masterGain); this.engineOsc.start();
+    }
+    const now = context.currentTime;
+    const level = 0.022 + estimatedLoad * 0.04 + Math.min(speed / 18, 0.5) * 0.025;
+    this.engineOsc.frequency.setTargetAtTime(frequency, now, 0.14);
+    this.engineFilter.frequency.setTargetAtTime(360 + estimatedLoad * 620 + Math.min(speed, 15) * 34, now, 0.2);
+    this.engineGain.gain.setTargetAtTime(level, now, 0.18);
+    this.audioState.engineActive = true; this.audioState.engineFrequency = Math.round(frequency);
+  }
+
+  updateTrafficAudio({ player = null, vehicles = [], enabled = true } = {}) {
+    const context = this.ensureContext(); if (!context) return;
+    let nearest = null, nearestDistance = Infinity;
+    if (enabled && player) for (const vehicle of vehicles) {
+      const distance = Math.hypot((vehicle.x ?? 0) - player.x, (vehicle.z ?? 0) - player.z);
+      if (distance < nearestDistance) { nearest = vehicle; nearestDistance = distance; }
+    }
+    if (!nearest || nearestDistance > 42 || this.settings.muted) {
+      if (this.trafficGain) this.trafficGain.gain.setTargetAtTime(0.0001, context.currentTime, 0.28);
+      this.audioState.trafficSources = 0; this.audioState.trafficNearestMeters = Number.isFinite(nearestDistance) ? Math.round(nearestDistance) : null; return;
+    }
+    if (!this.trafficOsc) {
+      this.trafficOsc = context.createOscillator(); this.trafficFilter = context.createBiquadFilter(); this.trafficGain = context.createGain();
+      this.trafficOsc.type = 'sawtooth'; this.trafficFilter.type = 'lowpass'; this.trafficGain.gain.value = 0.0001;
+      this.trafficOsc.connect(this.trafficFilter); this.trafficFilter.connect(this.trafficGain);
+      this.trafficGain.connect(this.environmentGain ?? this.masterGain); this.trafficOsc.start();
+    }
+    const normalized = Math.max(0, 1 - nearestDistance / 42), speed = Math.abs(nearest.speedMps ?? 3.2);
+    this.trafficOsc.frequency.setTargetAtTime(42 + speed * 5, context.currentTime, 0.25);
+    this.trafficFilter.frequency.setTargetAtTime(180 + speed * 85, context.currentTime, 0.3);
+    this.trafficGain.gain.setTargetAtTime(0.004 + normalized * 0.042, context.currentTime, 0.24);
+    this.audioState.trafficSources = 1; this.audioState.trafficNearestMeters = Math.round(nearestDistance);
+  }
+
+  setUrbanAmbience(routeId, active = true) {
+    const context = this.ensureContext(); if (!context) return;
+    const profile = ({ 'ruta-9': { frequency: 58, level: 0.012 }, 'mercado-petrolero': { frequency: 72, level: 0.017 },
+      'centro-yacuiba': { frequency: 66, level: 0.015 } })[routeId] ?? { frequency: 62, level: 0.012 };
+    if (!active || this.settings.muted) {
+      if (this.ambientGain) this.ambientGain.gain.setTargetAtTime(0.0001, context.currentTime, 0.32);
+      this.audioState.ambientProfile = null; return;
+    }
+    if (!this.ambientOsc) {
+      this.ambientOsc = context.createOscillator(); this.ambientFilter = context.createBiquadFilter(); this.ambientGain = context.createGain();
+      this.ambientOsc.type = 'triangle'; this.ambientFilter.type = 'lowpass'; this.ambientFilter.frequency.value = 175;
+      this.ambientGain.gain.value = 0.0001;
+      this.ambientOsc.connect(this.ambientFilter); this.ambientFilter.connect(this.ambientGain);
+      this.ambientGain.connect(this.environmentGain ?? this.masterGain); this.ambientOsc.start();
+    }
+    this.ambientOsc.frequency.setTargetAtTime(profile.frequency, context.currentTime, 0.8);
+    this.ambientGain.gain.setTargetAtTime(profile.level, context.currentTime, 0.55);
+    this.audioState.ambientProfile = routeId ?? 'urban-synthetic';
+  }
+
+  playIndicatorTick(blinkTime = 0) {
+    const bucket = Math.floor(Math.max(0, Number(blinkTime) || 0));
+    const phase = (Math.max(0, Number(blinkTime) || 0) % 1);
+    if (phase < 0.08 && this.audioState.lastIndicatorPhase !== bucket) {
+      this.playSfx('indicator'); this.audioState.indicatorTickCount = (this.audioState.indicatorTickCount ?? 0) + 1;
+    }
+    this.audioState.lastIndicatorPhase = bucket;
+  }
+
+  getDiagnostics() {
+    return { ...this.audioState, supported: Boolean(globalThis.AudioContext || globalThis.webkitAudioContext),
+      contextState: this.context?.state ?? 'not-created', settings: { ...this.settings } };
   }
 
   handleRaceEvent(event) {
@@ -285,7 +517,6 @@ export class AudioManager {
     const { type } = event;
 
     if (type === 'race_started') {
-      this.playUiSound('start');
       this.startMusic('race');
       return;
     }
@@ -341,7 +572,7 @@ export class AudioManager {
       this.engineGain = context.createGain();
       this.engineOsc.connect(this.engineFilter);
       this.engineFilter.connect(this.engineGain);
-      this.engineGain.connect(this.musicGain ?? this.masterGain);
+      this.engineGain.connect(this.engineBus ?? this.masterGain);
       this.engineOsc.start();
     }
 
@@ -356,7 +587,7 @@ export class AudioManager {
       0.08
     );
     this.engineGain.gain.setTargetAtTime(
-      targetLevel * this.masterVolume,
+      targetLevel,
       context.currentTime,
       0.08
     );
@@ -370,37 +601,55 @@ export class AudioManager {
   stopEngine() {
     if (!this.context || !this.engineGain) return;
     this.engineGain.gain.setTargetAtTime(0.0001, this.context.currentTime, 0.08);
+    this.audioState.engineActive = false;
   }
 
   startMusic(mode = 'menu') {
-    if (this.settings.muted) return;
-    const context = this.ensureContext();
-    if (!context || !this.musicGain) return;
-
     if (this.musicTimer) {
       globalThis.clearInterval(this.musicTimer);
       this.musicTimer = null;
     }
+    this.musicMode = mode;
+    if (this.settings.muted) return;
+    const context = this.ensureContext();
+    if (!context || !this.musicGain) return;
 
-    const pattern = mode === 'race'
-      ? [220, 330, 165, 293, 196, 392]
-      : [164.81, 196, 246.94, 293.66, 220, 261.63];
+    const playlist = MUSIC_PLAYLIST[mode] ?? MUSIC_PLAYLIST.menu;
+    const trackIndex = this.settings.shuffle
+      ? Math.floor(Math.random() * playlist.length)
+      : this.musicPlaylistIndex[mode] % playlist.length;
+    if (!this.settings.shuffle) {
+      this.musicPlaylistIndex[mode] += 1;
+    }
+    const pattern = playlist[trackIndex];
 
     let step = 0;
-    this.musicMode = mode;
     this.musicTimer = globalThis.setInterval(() => {
       if (!this.context || this.settings.muted) return;
       const note = pattern[step % pattern.length];
       this.playTone({
-        type: 'sine',
+        type: 'triangle',
         frequency: note,
         duration: mode === 'race' ? 0.18 : 0.24,
-        volume: mode === 'race' ? 0.03 : 0.025,
-        sweep: mode === 'race' ? 20 : 0,
-        filterFrequency: mode === 'race' ? 1400 : 900,
-        attack: 0.01,
-        release: 0.12
+        volume: mode === 'race' ? 0.032 : 0.028,
+        sweep: mode === 'race' ? 24 : 8,
+        filterFrequency: mode === 'race' ? 1800 : 1300,
+        attack: 0.012,
+        release: 0.12,
+        bus: 'music'
       });
+      if (step % 2 === 0) {
+        this.playTone({
+          type: 'sawtooth',
+          frequency: note / 2,
+          duration: mode === 'race' ? 0.24 : 0.34,
+          volume: mode === 'race' ? 0.022 : 0.018,
+          filterFrequency: 520,
+          attack: 0.015,
+          release: 0.2,
+          bus: 'music'
+        });
+      }
       step += 1;
     }, mode === 'race' ? 320 : 480);
   }
@@ -414,6 +663,8 @@ export class AudioManager {
 
   destroy() {
     this.stopMusic();
+    this.stopHorn(); this.stopEngine();
+    for (const oscillator of [this.trafficOsc, this.ambientOsc]) if (oscillator) { try { oscillator.stop(); } catch { /* already stopped */ } }
     if (this.engineOsc) {
       try {
         this.engineOsc.stop();
@@ -428,8 +679,11 @@ export class AudioManager {
     this.masterGain = null;
     this.musicGain = null;
     this.effectsGain = null;
+    this.engineBus = null; this.environmentGain = null;
     this.engineOsc = null;
     this.engineGain = null;
     this.engineFilter = null;
+    this.trafficOsc = null; this.trafficGain = null; this.trafficFilter = null;
+    this.ambientOsc = null; this.ambientGain = null; this.ambientFilter = null;
   }
 }

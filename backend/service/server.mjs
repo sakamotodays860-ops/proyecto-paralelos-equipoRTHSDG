@@ -3,6 +3,7 @@ import { createServer as createHttpServer } from 'node:http';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { performance } from 'node:perf_hooks';
+import { createMultiplayerGateway } from './multiplayer.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = resolve(here, '../..');
@@ -11,10 +12,13 @@ const defaultClusterScript = resolve(
   repositoryRoot,
   'infrastructure/mpi-cluster/scripts/cluster.sh',
 );
-const allowedOrigins = new Set([
-  'http://localhost:5173',
-  'http://127.0.0.1:5173',
-]);
+const allowedOrigins = new Set(
+  (process.env.NEON_RUSH_ALLOWED_ORIGINS ??
+    'http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174,http://localhost:4173,http://127.0.0.1:4173')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+);
 const maximumBodyBytes = 64 * 1024;
 const maximumOutputBytes = 1024 * 1024;
 const maximumVehicles = 64;
@@ -487,8 +491,8 @@ export function createProcessRunner({
 
 export function createApiServer({
   runner = createProcessRunner(),
-  host = '127.0.0.1',
-  port = 4174,
+  host = process.env.NEON_RUSH_HOST || '127.0.0.1',
+  port = Number(process.env.NEON_RUSH_PORT || 4174),
 } = {}) {
   let activeController = null;
   const server = createHttpServer(async (request, response) => {
@@ -513,6 +517,24 @@ export function createApiServer({
     const path = new URL(request.url, `http://${host}`).pathname;
     if (request.method === 'GET' && path === '/api/health') {
       sendJson(response, 200, { status: 'ok' }, origin);
+      return;
+    }
+    if (path === '/api/rooms' || path.startsWith('/api/rooms/')) {
+      sendJson(response, 426, {
+        error: {
+          code: 'websocket_required',
+          message: 'Las salas usan WebSocket en /multiplayer; no existe una ruta HTTP /api/rooms.'
+        }
+      }, origin);
+      return;
+    }
+    if (path === '/multiplayer') {
+      sendJson(response, 426, {
+        error: {
+          code: 'websocket_upgrade_required',
+          message: 'Conecta a /multiplayer mediante WebSocket para operar salas.'
+        }
+      }, origin);
       return;
     }
     if (path !== '/api/simulate') {
@@ -621,6 +643,8 @@ export function createApiServer({
       if (activeController === controller) activeController = null;
     }
   });
+  const multiplayer = createMultiplayerGateway(server, { allowedOrigins });
+  server.multiplayer = multiplayer;
   server.headersTimeout = 10_000;
   server.requestTimeout = 10_000;
   server.keepAliveTimeout = 5_000;
@@ -632,8 +656,9 @@ export function createApiServer({
       console.error('Backend service error:', error.message);
     }
   });
-  server.shutdown = () => {
+  server.shutdown = async () => {
     activeController?.abort();
+    await multiplayer.close();
     return new Promise((resolvePromise, rejectPromise) => {
       server.close((error) => error ? rejectPromise(error) : resolvePromise());
     });

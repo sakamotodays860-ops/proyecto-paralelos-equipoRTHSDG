@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { getQualityProfile } from './QualityProfiles.js';
 import { getTrackDefinition } from './TrackCatalog.js';
+import { PHYSICS_CONFIG } from './PhysicsConfig.js';
 
 export const TRACK = Object.freeze({
   radius: 35,
@@ -287,9 +288,14 @@ function createTrackSurface(scene, trackId, quality) {
 
   const barrierCount = Math.max(
     profile.id === 'low' ? 32 : 48,
-    Math.floor((profile.id === 'low' ? 110 : 190) * profile.decorationDensity)
+    Math.floor((profile.id === 'low' ? 110 : 190) * profile.decorationDensity),
+    Math.ceil(getTrackLength(trackId) / PHYSICS_CONFIG.wallSpacing)
   );
-  const barrierGeometry = new THREE.BoxGeometry(1.2, 1.15, 2.7);
+  const barrierGeometry = new THREE.BoxGeometry(
+    PHYSICS_CONFIG.wallWidth,
+    PHYSICS_CONFIG.wallHeight,
+    PHYSICS_CONFIG.wallLength
+  );
   const barrierMaterial = new THREE.MeshStandardMaterial({
     color: 0x17152a,
     emissive: definition.accent,
@@ -315,12 +321,12 @@ function createTrackSurface(scene, trackId, quality) {
     for (const side of [-1, 1]) {
       const barrierPoint = getTrackSurface(
         progress,
-        side * (definition.width / 2 + 1.25),
+        side * (definition.width / 2 + PHYSICS_CONFIG.wallOffset),
         trackId
       ).point;
       transform.position.set(
         barrierPoint.x,
-        barrierPoint.y + 0.58,
+        barrierPoint.y + PHYSICS_CONFIG.wallHeight / 2,
         barrierPoint.z
       );
       transform.updateMatrix();

@@ -129,7 +129,22 @@ npm run build
 
 Los archivos de producción se generan en `frontend/dist/`.
 
-### 2. Compilar y probar el motor C++
+### 2. Habilitar salas multijugador (opcional)
+
+En otra terminal, inicia el servicio Node.js que mantiene las salas WebSocket:
+
+```bash
+cd backend/service
+npm ci
+node server.mjs
+```
+
+El servicio escucha en `127.0.0.1:4174`. Vite reenvía `ws(s)://<host-de-Vite>/multiplayer`
+a ese servicio; crear y unirse a salas usa WebSocket, no `fetch /api/rooms`.
+Las rutas HTTP `/api/health` y `/api/simulate` son para estado y simulación.
+El motor C++ no es necesario para las salas.
+
+### 3. Compilar y probar el motor C++
 
 En otra terminal, desde la raíz del repositorio:
 
@@ -158,7 +173,7 @@ mpirun -np 3 ./backend/build/neon_rush_sim \
   --mode mpi --vehicles 1000 --steps 1000
 ```
 
-### 3. Iniciar la API local (opcional)
+### 4. Iniciar la API de simulación local (opcional)
 
 Después de compilar el target del puente:
 
@@ -253,3 +268,39 @@ ctest --test-dir backend/build --output-on-failure
 
 Los resultados medidos y las limitaciones de las comparaciones están
 documentados en [`benchmarks/`](./benchmarks/) y [`docs/`](./docs/).
+
+## Hito 3 — Reproducción de experimentos paralelos
+
+Desde la raíz del repositorio, ejecuta el benchmark reproducible:
+
+```bash
+./scripts/benchmark.sh
+```
+
+Requiere Bash, Python 3, Docker Engine, Docker Compose v2 y permiso para usar
+el daemon de Docker. El comando compila e inicia el clúster MPI del proyecto,
+ejecuta las pruebas C++/MPI, y compara las implementaciones secuencial,
+OpenMP (1, 2 y 4 hilos) y MPI (1, 2 y 3 procesos). Por defecto usa 1.000
+vehículos, 1.000 pasos y 5 repeticiones por configuración. Se puede ajustar
+con `--vehicles`, `--steps`, `--repetitions` o las variables `VEHICLES`,
+`STEPS` y `REPETITIONS`. `--output-root DIR` permite elegir dónde guardar la
+campaña.
+
+Cada invocación de comparación valida su estado contra la referencia
+secuencial. Los CSV y los logs se escriben en una carpeta nueva bajo
+`benchmarks/results/`: `raw.csv` conserva cada repetición y su referencia
+secuencial emparejada; `summary.csv` contiene medianas, speedup y eficiencia;
+`metadata.json`, versiones y `run.log` registran entorno y comandos. El
+speedup OpenMP se calcula contra las repeticiones secuenciales de la misma
+configuración OpenMP; el speedup MPI, contra la línea base secuencial de la
+misma comparación de procesos. No se combinan campañas.
+
+MPI se ejecuta en tres contenedores Docker que comparten una computadora
+física; no son tres servidores. El benchmark reutiliza el proyecto Compose
+`mpi-cluster`, que pertenece a este checkout. Para detener únicamente esos
+contenedores al terminar:
+
+```bash
+docker compose -p mpi-cluster \
+  -f infrastructure/mpi-cluster/compose.yaml down
+```

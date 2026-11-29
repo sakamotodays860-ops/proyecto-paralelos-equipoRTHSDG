@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" aria-hidden="true">
+  <defs>
+    <linearGradient id="cuerpo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3bc487"/><stop offset=".45" stop-color="#25905f"/><stop offset="1" stop-color="#14583b"/></linearGradient>
+    <linearGradient id="vidrio" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d424c"/><stop offset="1" stop-color="#0b1216"/></linearGradient>
+    <filter id="brillo" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <ellipse cx="100" cy="112" rx="92" ry="7" fill="#000" opacity=".4"/>
+  <rect x="16" y="76" width="28" height="36" rx="8" fill="#0b0e10"/><rect x="156" y="76" width="28" height="36" rx="8" fill="#0b0e10"/>
+  <rect x="22" y="40" width="20" height="12" rx="5" fill="#1c6b49" stroke="#0d3a29" stroke-width="2"/><rect x="158" y="40" width="20" height="12" rx="5" fill="#1c6b49" stroke="#0d3a29" stroke-width="2"/>
+  <path d="M12 76 Q12 58 26 52 L40 26 Q46 14 60 14 H140 Q154 14 160 26 L174 52 Q188 58 188 76 V94 Q188 102 180 102 H20 Q12 102 12 94Z" fill="url(#cuerpo)" stroke="#0d3a29" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M58 15 H142" stroke="#fff" stroke-opacity=".45" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M50 30 Q54 22 64 22 H136 Q146 22 150 30 L160 50 H40Z" fill="url(#vidrio)"/>
+  <path d="M60 26 L90 26 L72 48 H48Z" fill="#fff" opacity=".12"/>
+  <rect x="86" y="24" width="28" height="5" rx="2.5" fill="#e0463b"/>
+  <rect x="38" y="50" width="124" height="6" rx="3" fill="#0f3d2a"/>
+  <path d="M22 58 H70 Q74 58 74 62 V72 Q74 76 70 76 H24 Q20 76 20 72 V62 Q20 58 22 58Z" fill="#e0463b" class="glow" filter="url(#brillo)"/>
+  <path d="M178 58 H130 Q126 58 126 62 V72 Q126 76 130 76 H176 Q180 76 180 72 V62 Q180 58 178 58Z" fill="#e0463b" class="glow" filter="url(#brillo)"/>
+  <path d="M22 58 H70 Q74 58 74 62 V72 Q74 76 70 76 H24 Q20 76 20 72 V62 Q20 58 22 58Z" fill="#c9332a" stroke="#6e1712" stroke-width="2"/>
+  <path d="M178 58 H130 Q126 58 126 62 V72 Q126 76 130 76 H176 Q180 76 180 72 V62 Q180 58 178 58Z" fill="#c9332a" stroke="#6e1712" stroke-width="2"/>
+  <rect x="28" y="62" width="30" height="4" rx="2" fill="#ff8a7f" opacity=".8"/><rect x="142" y="62" width="30" height="4" rx="2" fill="#ff8a7f" opacity=".8"/>
+  <rect x="74" y="66" width="52" height="4" fill="#7a211c"/>
+  <rect x="76" y="76" width="48" height="17" rx="3" fill="#f4f1e8" stroke="#14191d" stroke-width="2"/>
+  <text x="100" y="89" text-anchor="middle" font-size="12" font-weight="800" fill="#14191d" style="font-family:'Barlow Condensed','Arial Narrow',sans-serif">YAC 3D</text>
+  <rect x="16" y="94" width="168" height="11" rx="5.5" fill="#14191d"/>
+  <rect x="26" y="96" width="14" height="5" rx="2" fill="#ffc72c"/><rect x="160" y="96" width="14" height="5" rx="2" fill="#ffc72c"/>
+  <ellipse cx="148" cy="106" rx="8" ry="3" fill="#2a2f31"/>
+</svg>

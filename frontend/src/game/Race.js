@@ -11,7 +11,7 @@ import {
   getTrackProgress,
   RaceStandings
 } from './RaceStandings.js';
-import { StandingsPanel } from './StandingsPanel.js';
+import { OnlineRaceHud, StandingsPanel } from './StandingsPanel.js';
 import { getTrackSurface, isOnTrack } from './Track.js';
 import { LapManager } from './LapManager.js';
 import { BackendClient } from './BackendClient.js';
@@ -25,6 +25,17 @@ import { applyUpgrades } from './UpgradePreview.js';
 import { applyRendererQuality, getQualityProfile } from './QualityProfiles.js';
 import { RampSystem } from './RampSystem.js';
 import { VehicleEffects } from './VehicleEffects.js';
+import { PHYSICS_CONFIG } from './PhysicsConfig.js';
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[character]);
+}
 
 export class Race {
   constructor(
@@ -35,7 +46,31 @@ export class Race {
     onGameEvent = () => {},
     audioManager = null
   ) {
+    if (!container?.isConnected) {
+      throw new Error('The race container must be mounted before initialization.');
+    }
+    const containerBounds = container.getBoundingClientRect();
+    if (containerBounds.width <= 0 || containerBounds.height <= 0) {
+      throw new Error('The race container must have a visible layout size.');
+    }
+
     this.container = container;
+    this.animationId = null;
+    this.isOnline = Boolean(
+      simulationConfig.networked && simulationConfig.networkSession
+    );
+    this.networkSession = this.isOnline
+      ? simulationConfig.networkSession
+      : null;
+    this.networkStartAt = Number(simulationConfig.networkStartAt) || Date.now();
+    this.networkClockOffset =
+      Number(simulationConfig.networkServerNow) - Date.now();
+    if (!Number.isFinite(this.networkClockOffset)) this.networkClockOffset = 0;
+    this.networkPlayers = new Map();
+    this.networkStates = new Map();
+    this.networkRemoteCars = new Map();
+    this.networkSyncElapsed = 0;
+    this.networkUnsubscribers = [];
     const supportedModes = ['local', 'sequential', 'openmp', 'mpi'];
     this.simulationConfig = {
       mode: supportedModes.includes(simulationConfig.mode)
@@ -59,7 +94,9 @@ export class Race {
         .includes(simulationConfig.difficulty)
         ? simulationConfig.difficulty
         : 'normal',
-      rivalCount: [0, 1, 2, 3].includes(Number(simulationConfig.rivalCount))
+      rivalCount: this.isOnline
+        ? 0
+        : [0, 1, 2, 3].includes(Number(simulationConfig.rivalCount))
         ? Number(simulationConfig.rivalCount)
         : 3,
       quality: ['low', 'medium', 'high'].includes(simulationConfig.quality)
@@ -144,8 +181,11 @@ export class Race {
     );
     this.renderer.domElement.style.width = '100%';
     this.renderer.domElement.style.height = '100%';
+    this.renderer.domElement.tabIndex = 0;
+    this.renderer.domElement.setAttribute('aria-label', 'Vista de carrera Neon Rush');
 
     this.container.appendChild(this.renderer.domElement);
+    this.renderer.domElement.focus({ preventScroll: true });
 
     createTrack(
       this.scene,
@@ -178,6 +218,24 @@ export class Race {
       this.simulationConfig.trackId
     ).bank;
     this.scene.add(this.car);
+    this.onlineHud = this.isOnline ? new OnlineRaceHud() : null;
+    if (this.isOnline) {
+      document.querySelector('.race-screen')?.classList.add('is-online');
+      const resetButton = document.getElementById('resetRace');
+      if (resetButton) resetButton.hidden = true;
+      this.addNetworkParticipants([
+        ...(simulationConfig.networkPlayers ?? []),
+        ...(simulationConfig.networkBots ?? [])
+      ]);
+      this.networkUnsubscribers.push(
+        this.networkSession.on('race:state', (message) => {
+          this.receiveNetworkStates(message.players);
+        }),
+        this.networkSession.on('room:state', (message) => {
+          this.addNetworkParticipants(message.room.players);
+        })
+      );
+    }
     this.setSimulationLabel();
 
     // Sprint 4.1 — Tres rivales en la parrilla.
@@ -209,6 +267,7 @@ export class Race {
       this.simulationConfig.trackId
     );
     this.updateStandings();
+    this.updateLapHud(this.previousTrackProgress);
 
     // Sprint 3.8: avisos y detección de sentido contrario.
     this.announcements = new RaceAnnouncements();
@@ -258,8 +317,8 @@ export class Race {
     };
 
     this.onResize = () => {
-      const width = this.container.clientWidth || window.innerWidth;
-      const height = this.container.clientHeight || window.innerHeight;
+      if (!this.isContainerRenderable()) return;
+      const { width, height } = this.container.getBoundingClientRect();
 
       this.camera.aspect = width / height;
       this.camera.updateProjectionMatrix();
@@ -268,10 +327,27 @@ export class Race {
       this.renderer.domElement.style.width = '100%';
       this.renderer.domElement.style.height = '100%';
     };
+    this.onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        if (this.animationId !== null) {
+          cancelAnimationFrame(this.animationId);
+          this.animationId = null;
+        }
+        return;
+      }
+      this.scheduleAnimationFrame();
+    };
+    this.containerResizeObserver = typeof ResizeObserver === 'undefined'
+      ? null
+      : new ResizeObserver(() => {
+        if (this.isContainerRenderable()) this.scheduleAnimationFrame();
+      });
+    this.containerResizeObserver?.observe(this.container);
 
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
     window.addEventListener('resize', this.onResize);
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
 
     // SPRINT 3.6 — Introducción de NEON CITY
     this.raceIntro = new RaceIntro();
@@ -280,7 +356,195 @@ export class Race {
     this.startRaceIntro();
 
     this.running = true;
-    this.animate();
+    this.scheduleAnimationFrame();
+  }
+
+  addNetworkParticipants(participants) {
+    if (!Array.isArray(participants)) return;
+    const activeIds = new Set();
+    const palette = ['#00eaff', '#ff47d2', '#a855ff', '#63ff9c', '#ffc857'];
+    participants.forEach((participant, index) => {
+      if (!participant || typeof participant.id !== 'string' ||
+          participant.id === this.networkSession?.playerId) {
+        return;
+      }
+      activeIds.add(participant.id);
+      this.networkPlayers.set(participant.id, participant);
+      if (this.networkRemoteCars.has(participant.id)) return;
+      const mesh = createCar(participant.vehicleId, {
+        neonColor: palette[index % palette.length]
+      });
+      const gridProgress = ((index + 1) * 0.008) % 1;
+      const laneOffset = index % 2 === 0 ? -2.4 : 2.4;
+      const surface = getTrackSurface(
+        gridProgress,
+        laneOffset,
+        this.simulationConfig.trackId
+      );
+      mesh.position.copy(surface.point);
+      const tangent = getTrackTangent(
+        gridProgress,
+        this.simulationConfig.trackId
+      );
+      mesh.rotation.order = 'YXZ';
+      mesh.rotation.y = Math.atan2(-tangent.x, -tangent.z);
+      mesh.rotation.z = surface.bank;
+      this.scene.add(mesh);
+      this.networkRemoteCars.set(participant.id, {
+        mesh,
+        laneOffset,
+        gridProgress,
+        target: null,
+        color: palette[index % palette.length]
+      });
+    });
+
+    for (const [id, remote] of this.networkRemoteCars) {
+      if (activeIds.has(id)) continue;
+      this.scene.remove(remote.mesh);
+      this.networkRemoteCars.delete(id);
+      this.networkPlayers.delete(id);
+      this.networkStates.delete(id);
+    }
+  }
+
+  receiveNetworkStates(states) {
+    if (!Array.isArray(states)) return;
+    for (const entry of states) {
+      if (typeof entry?.id !== 'string' || !entry.state) continue;
+      this.networkStates.set(entry.id, entry.state);
+      const remote = this.networkRemoteCars.get(entry.id);
+      if (remote) remote.target = entry.state;
+    }
+  }
+
+  updateNetworkCars(delta) {
+    if (!this.isOnline) return;
+    const elapsed = Math.max(
+      0,
+      (Date.now() + this.networkClockOffset - this.networkStartAt) / 1000
+    );
+    for (const [id, remote] of this.networkRemoteCars) {
+      const participant = this.networkPlayers.get(id);
+      if (participant?.isBot) {
+        const index = Number(participant.botIndex) || 0;
+        const pace = 0.024 + (index % 7) * 0.0016;
+        const startOffset = ((index + 1) * 0.008) % 1;
+        const totalProgress = startOffset + elapsed * pace;
+        const progress = totalProgress % 1;
+        const lap = Math.max(1, Math.floor(totalProgress) + 1);
+        const surface = getTrackSurface(
+          progress,
+          remote.laneOffset,
+          this.simulationConfig.trackId
+        );
+        const tangent = getTrackTangent(
+          progress,
+          this.simulationConfig.trackId
+        );
+        remote.mesh.position.lerp(surface.point, Math.min(1, delta * 10));
+        remote.mesh.rotation.y = Math.atan2(-tangent.x, -tangent.z);
+        remote.mesh.rotation.z = surface.bank;
+        this.networkStates.set(id, {
+          x: surface.point.x,
+          y: surface.point.y,
+          z: surface.point.z,
+          yaw: remote.mesh.rotation.y,
+          speed: pace,
+          progress,
+          lap,
+          finished: false
+        });
+        updateCarVisuals(remote.mesh, {
+          delta,
+          speed: pace * this.rivals.trackLength / 60,
+          steering: 0
+        });
+        continue;
+      }
+
+      const state = remote.target;
+      if (!state) continue;
+      const target = new THREE.Vector3(state.x, state.y, state.z);
+      remote.mesh.position.lerp(target, Math.min(1, delta * 14));
+      const angleDelta = Math.atan2(
+        Math.sin(state.yaw - remote.mesh.rotation.y),
+        Math.cos(state.yaw - remote.mesh.rotation.y)
+      );
+      remote.mesh.rotation.y += angleDelta * Math.min(1, delta * 12);
+      updateCarVisuals(remote.mesh, {
+        delta,
+        speed: Math.abs(state.speed) / 60,
+        steering: 0,
+        braking: state.speed <= 0
+      });
+    }
+  }
+
+  getOnlineStandings() {
+    const ownProgress = getTrackProgress(
+      this.car.position,
+      this.simulationConfig.trackId
+    );
+    const ownLap = this.lapManager.currentLap;
+    const participants = [{
+      id: 'player',
+      name: 'TÚ',
+      avatar: this.networkSession?.room?.players?.find(
+        (player) => player.id === this.networkSession.playerId
+      )?.avatar ?? '🚀',
+      color: '#00eaff',
+      isLocal: true,
+      finished: this.raceFinished,
+      finishTime: this.raceFinished ? this.elapsedTime : null,
+      totalProgress: (ownLap - 1) + ownProgress
+    }];
+
+    for (const [id, participant] of this.networkPlayers) {
+      const state = this.networkStates.get(id);
+      const progress = state?.progress ?? 0;
+      const lap = state?.lap ?? 1;
+      participants.push({
+        id,
+        name: participant.name,
+        avatar: participant.avatar,
+        color: '#ff47d2',
+        isLocal: false,
+        finished: Boolean(state?.finished),
+        finishTime: null,
+        totalProgress: (lap - 1) + progress
+      });
+    }
+
+    participants.sort((first, second) =>
+      Number(second.finished) - Number(first.finished) ||
+      second.totalProgress - first.totalProgress
+    );
+    return participants.map((participant, index) => ({
+      ...participant,
+      position: index + 1
+    }));
+  }
+
+  sendNetworkState(finished = false) {
+    if (!this.isOnline) return;
+    const progress = getTrackProgress(
+      this.car.position,
+      this.simulationConfig.trackId
+    );
+    this.networkSession.sendPlayerState({
+      x: this.car.position.x,
+      y: this.car.position.y,
+      z: this.car.position.z,
+      yaw: this.car.rotation.y,
+      speed: this.speed,
+      progress: Math.max(0, Math.min(0.999999, progress)),
+      lap: Math.max(1, Math.min(
+        this.lapManager.totalLaps,
+        this.lapManager.currentLap
+      )),
+      finished
+    });
   }
 
   startRaceIntro() {
@@ -300,9 +564,13 @@ export class Race {
       this.sectorStartedAt = this.elapsedTime;
       this.emitGameEvent('race_started', {
         laps: this.lapManager.totalLaps,
-        rivalCount: this.rivals.cars.length
+        rivalCount: this.rivals.cars.length,
+        networked: this.isOnline
       });
-    }, this.track);
+    }, this.track, this.audioManager,
+    this.isOnline
+      ? this.networkStartAt - this.networkClockOffset
+      : null);
   }
 
   emitGameEvent(type, data = {}) {
@@ -751,7 +1019,17 @@ export class Race {
     if (this.cppMovementEnabled) {
       this.applyCppMovement(delta);
     } else {
-      this.car.translateZ(-this.speed * step);
+      const movementSubsteps = Math.max(
+        1,
+        Math.ceil(
+          Math.abs(this.speed * step) /
+            PHYSICS_CONFIG.maxVehicleTranslation
+        )
+      );
+      const movementStep = -this.speed * step / movementSubsteps;
+      for (let index = 0; index < movementSubsteps; index += 1) {
+        this.car.translateZ(movementStep);
+      }
     }
     const currentProgress = getTrackProgress(
       this.car.position,
@@ -860,7 +1138,8 @@ export class Race {
 
     const collision = this.collisionSystem.checkTrackCollision(
       this.car,
-      this.speed
+      this.speed,
+      previousPosition
     );
 
     if (collision.collided) {
@@ -956,13 +1235,37 @@ export class Race {
     this.recordContinuousTelemetry(delta);
   }
 
+  isContainerRenderable() {
+    if (!this.running || document.visibilityState === 'hidden' ||
+        !this.container?.isConnected) {
+      return false;
+    }
+    const bounds = this.container.getBoundingClientRect();
+    const style = window.getComputedStyle(this.container);
+    return bounds.width > 0 && bounds.height > 0 &&
+      style.display !== 'none' && style.visibility !== 'hidden';
+  }
+
+  scheduleAnimationFrame() {
+    if (
+      this.animationId !== null ||
+      !this.isContainerRenderable()
+    ) {
+      return;
+    }
+    this.animationId = requestAnimationFrame(() => {
+      this.animationId = null;
+      this.animate();
+    });
+  }
+
   animate() {
-    if (!this.running) return;
+    if (!this.isContainerRenderable()) return;
 
     this.clock.update(performance.now());
     const delta = this.clock.getDelta();
     const clampedDelta = Number.isFinite(delta) && delta >= 0
-      ? Math.min(delta, 0.05)
+      ? Math.min(delta, PHYSICS_CONFIG.maxFrameDeltaSeconds)
       : 0;
 
     this.update(clampedDelta);
@@ -997,6 +1300,17 @@ export class Race {
           steering: 0,
           braking: rival.speedScale < 0.75
         });
+      }
+    }
+
+    if (this.isOnline) {
+      this.updateNetworkCars(clampedDelta);
+      if (this.raceStarted && !this.raceFinished) {
+        this.networkSyncElapsed += clampedDelta;
+        if (this.networkSyncElapsed >= 0.05) {
+          this.networkSyncElapsed %= 0.05;
+          this.sendNetworkState();
+        }
       }
     }
 
@@ -1060,9 +1374,7 @@ export class Race {
 
     this.renderer.render(this.scene, this.camera);
 
-    this.animationId = requestAnimationFrame(
-      () => this.animate()
-    );
+    this.scheduleAnimationFrame();
   }
 
   updateLaps() {
@@ -1169,18 +1481,41 @@ export class Race {
       }
     }
 
-    const lapElement = document.getElementById('lapValue');
-
-    if (lapElement) {
-      lapElement.textContent =
-        `${this.lapManager.currentLap}/${this.lapManager.totalLaps}`;
-    }
+    this.updateLapHud(currentTrackProgress);
 
     this.previousCarPosition.copy(p);
     this.previousTrackProgress = currentTrackProgress;
   }
 
+  updateLapHud(trackProgress = 0) {
+    const lapElement = document.getElementById('lapValue');
+    if (lapElement) {
+      lapElement.textContent =
+        `${this.lapManager.currentLap}/${this.lapManager.totalLaps}`;
+    }
+
+    const progressElement = document.getElementById('lapProgress');
+    if (progressElement) {
+      const progress = Math.min(
+        1,
+        (this.lapManager.completedLaps + trackProgress) /
+          this.lapManager.totalLaps
+      );
+      progressElement.style.width = `${progress * 100}%`;
+      progressElement.setAttribute(
+        'aria-valuenow',
+        String(Math.round(progress * 100))
+      );
+    }
+  }
+
   updateStandings() {
+    if (this.isOnline) {
+      this.currentStandings = this.getOnlineStandings();
+      this.onlineHud?.update(this.currentStandings);
+      this.standingsPanel.update(this.currentStandings);
+      return;
+    }
     this.currentStandings = this.raceStandings.getStandings(
       this.car,
       this.lapManager,
@@ -1223,6 +1558,7 @@ export class Race {
     this.raceFinished = true;
     this.raceStandings.setPlayerFinishTime(this.elapsedTime);
     this.updateStandings();
+    this.sendNetworkState(true);
     const playerPosition = this.currentStandings.find(
       (participant) => participant.name === 'TÚ'
     )?.position ?? this.currentStandings.length;
@@ -1243,20 +1579,22 @@ export class Race {
       participants
     });
     let reward = null;
-    try {
-      reward = this.onRaceCompleted({
-        raceId: this.raceId,
-        position: playerPosition,
-        completed: true,
-        trackId: this.simulationConfig.trackId,
-        elapsedTime: this.elapsedTime,
-        collisions: this.raceCollisionCount,
-        distanceMeters: this.raceDistanceMeters,
-        participants,
-        championship: this.simulationConfig.championship
-      });
-    } catch (error) {
-      console.error('Unable to process the race reward.', error);
+    if (!this.isOnline) {
+      try {
+        reward = this.onRaceCompleted({
+          raceId: this.raceId,
+          position: playerPosition,
+          completed: true,
+          trackId: this.simulationConfig.trackId,
+          elapsedTime: this.elapsedTime,
+          collisions: this.raceCollisionCount,
+          distanceMeters: this.raceDistanceMeters,
+          participants,
+          championship: this.simulationConfig.championship
+        });
+      } catch (error) {
+        console.error('Unable to process the race reward.', error);
+      }
     }
 
     const minutes = Math.floor(this.elapsedTime / 60);
@@ -1282,7 +1620,7 @@ export class Race {
 
       return `
         <li style="--participant-color: ${participant.color}">
-          <strong>${participant.position}. ${participant.name}</strong>
+          <strong>${participant.position}. ${escapeHtml(participant.name)}</strong>
           <span>${status}</span>
         </li>
       `;
@@ -1333,8 +1671,12 @@ export class Race {
 
         ${cup
           ? '<button id="exitRace">← VOLVER A NEON CUP</button>'
-          : '<button id="playAgain">↻ VOLVER A CORRER</button>'}
-        ${cup ? '' : '<button id="exitRace">← MENÚ PRINCIPAL</button>'}
+          : this.isOnline
+            ? '<button id="exitRace">← VOLVER AL MENÚ</button>'
+            : '<button id="playAgain">↻ VOLVER A CORRER</button>'}
+        ${cup || this.isOnline
+          ? ''
+          : '<button id="exitRace">← MENÚ PRINCIPAL</button>'}
       </div>
     `;
 
@@ -1342,6 +1684,7 @@ export class Race {
   }
 
   reset() {
+    if (this.isOnline) return;
     this.cancelBackendStep();
     this.raceFinished = false;
     this.raceId = globalThis.crypto?.randomUUID?.() ??
@@ -1403,11 +1746,7 @@ export class Race {
     this.announcements.hide();
     this.warningVisible = false;
 
-    const lapElement = document.getElementById('lapValue');
-
-    if (lapElement) {
-      lapElement.textContent = `1/${this.lapManager.totalLaps}`;
-    }
+    this.updateLapHud();
 
     this.speed = 0;
     this.nitro = 100;
@@ -1424,6 +1763,20 @@ export class Race {
   }
 
   destroy() {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    this.running = false;
+    if (this.animationId !== null) {
+      cancelAnimationFrame(this.animationId);
+      this.animationId = null;
+    }
+    this.containerResizeObserver?.disconnect();
+    window.removeEventListener('keydown', this.onKeyDown);
+    window.removeEventListener('keyup', this.onKeyUp);
+    window.removeEventListener('resize', this.onResize);
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    this.renderer.domElement.remove();
+
     this.audioManager?.stopEngine();
     if (this.raceStarted && !this.raceFinished) {
       this.emitGameEvent('race_abandoned', {
@@ -1431,7 +1784,10 @@ export class Race {
         distanceMeters: this.raceDistanceMeters
       });
     }
-    this.running = false;
+    this.keys = {};
+    this.speed = 0;
+    this.nitro = 0;
+    this.nitroActive = false;
     this.cancelBackendStep();
 
     if (this.rivals) {
@@ -1446,6 +1802,13 @@ export class Race {
     if (this.standingsPanel) {
       this.standingsPanel.destroy();
     }
+    this.onlineHud?.destroy();
+    for (const unsubscribe of this.networkUnsubscribers) unsubscribe();
+    this.networkUnsubscribers = [];
+    for (const remote of this.networkRemoteCars.values()) {
+      this.scene.remove(remote.mesh);
+    }
+    this.networkRemoteCars.clear();
 
     if (this.raceIntro) {
       this.raceIntro.destroy();
@@ -1457,12 +1820,7 @@ export class Race {
       this.obstacleSystem.destroy();
     }
 
-    cancelAnimationFrame(this.animationId);
     this.clock?.dispose?.();
-
-    window.removeEventListener('keydown', this.onKeyDown);
-    window.removeEventListener('keyup', this.onKeyUp);
-    window.removeEventListener('resize', this.onResize);
 
     this.scene.traverse((object) => {
       if (object.geometry) {
@@ -1479,6 +1837,5 @@ export class Race {
     });
 
     this.renderer.dispose();
-    this.renderer.domElement.remove();
   }
 }

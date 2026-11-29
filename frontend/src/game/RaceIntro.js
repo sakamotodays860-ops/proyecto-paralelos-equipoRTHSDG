@@ -6,7 +6,7 @@ export class RaceIntro {
     this.generation = 0;
   }
 
-  start(onComplete, track = {}) {
+  start(onComplete, track = {}, audioManager = null, scheduledStartAt = null) {
     this.destroy();
 
     this.active = true;
@@ -17,6 +17,7 @@ export class RaceIntro {
 
     if (!container) {
       this.active = false;
+      audioManager?.playGoSound();
       onComplete();
       return;
     }
@@ -63,23 +64,31 @@ export class RaceIntro {
       this.timers.push(timer);
     };
 
+    const countdownDelay = Number.isFinite(scheduledStartAt)
+      ? Math.max(0, scheduledStartAt - Date.now() - 3000)
+      : 0;
+    schedule(() => {
+      countdown.textContent = '3';
+      audioManager?.playCountdown(3);
+    }, countdownDelay);
     schedule(() => {
       countdown.textContent = '2';
-    }, 1000);
+      audioManager?.playCountdown(2);
+    }, countdownDelay + 1000);
 
     schedule(() => {
       countdown.textContent = '1';
-    }, 2000);
+      audioManager?.playCountdown(1);
+    }, countdownDelay + 2000);
 
     schedule(() => {
       countdown.textContent = 'GO!';
       countdown.classList.add('go');
-    }, 3000);
-
-    schedule(() => {
-      this.destroy();
+      audioManager?.playGoSound();
       onComplete();
-    }, 3600);
+    }, countdownDelay + 3000);
+
+    schedule(() => this.destroy(), countdownDelay + 3450);
   }
 
   destroy() {

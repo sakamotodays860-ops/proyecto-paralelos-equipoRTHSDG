@@ -8,7 +8,7 @@ import {
   createProcessRunner,
 } from './server.mjs';
 
-const bridgePath = resolve('backend/build/neon_rush_api');
+const bridgePath = process.env.NEON_RUSH_API_BRIDGE || resolve('backend/build/neon_rush_api');
 const validRequest = {
   requestId: 'test-1',
   mode: 'sequential',
@@ -77,6 +77,14 @@ test('health endpoint and Vite CORS policy', async () => {
       health.headers.get('access-control-allow-origin'),
       'http://localhost:5173',
     );
+    const previewHealth = await fetch(`${app.baseUrl}/api/health`, {
+      headers: { origin: 'http://localhost:4173' },
+    });
+    assert.equal(previewHealth.status, 200);
+    assert.equal(
+      previewHealth.headers.get('access-control-allow-origin'),
+      'http://localhost:4173',
+    );
     const denied = await fetch(`${app.baseUrl}/api/health`, {
       headers: { origin: 'https://example.com' },
     });
@@ -89,6 +97,24 @@ test('health endpoint and Vite CORS policy', async () => {
     assert.equal(
       preflight.headers.get('access-control-allow-origin'),
       'http://127.0.0.1:5173',
+    );
+  } finally {
+    await app.close();
+  }
+});
+
+test('room paths explain that room operations require the WebSocket endpoint', async () => {
+  const app = await startServer();
+  try {
+    const apiRooms = await fetch(`${app.baseUrl}/api/rooms`);
+    assert.equal(apiRooms.status, 426);
+    assert.equal((await apiRooms.json()).error.code, 'websocket_required');
+
+    const httpMultiplayer = await fetch(`${app.baseUrl}/multiplayer`);
+    assert.equal(httpMultiplayer.status, 426);
+    assert.equal(
+      (await httpMultiplayer.json()).error.code,
+      'websocket_upgrade_required',
     );
   } finally {
     await app.close();

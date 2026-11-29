@@ -116,6 +116,32 @@ test('UTC daily missions rotate and reset progress at midnight', () => {
   assert.equal(nextDay.dailyMissions[0].progress, 0);
 });
 
+test('daily rollover preserves verified lifetime progress and event deduplication', () => {
+  const beforeMidnight = Date.parse('2026-11-06T23:59:59Z');
+  const eventId = 'rollover-speed-sample';
+  const first = recordProgressionEvent(
+    createProgressionState(beforeMidnight),
+    event('speed_sample', eventId, { speedKmh: 172 }),
+    beforeMidnight
+  );
+  const nextDay = validateProgressionState(
+    first.state,
+    Date.parse('2026-11-07T00:00:01Z')
+  );
+
+  assert.equal(nextDay.challengeProgress['speed-180'], 172);
+  assert.equal(getChallengeView(nextDay, Date.parse('2026-11-07T00:00:01Z'))
+    .find(({ id }) => id === 'speed-180').progress, 172);
+  assert.equal(recordProgressionEvent(
+    nextDay,
+    event('speed_sample', eventId, { speedKmh: 220 }),
+    Date.parse('2026-11-07T00:00:02Z')
+  ).duplicate, true);
+  assert.equal(nextDay.dailyMissions.every(({ progress, claimed }) =>
+    progress === 0 && !claimed
+  ), true);
+});
+
 test('lap records improve only on faster valid lap events', () => {
   const timestamp = Date.parse('2026-11-06T12:00:00Z');
   let state = createProgressionState(timestamp);

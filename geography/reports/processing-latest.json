@@ -1,0 +1,49 @@
+{
+  "processedAt": "2026-11-23T18:21:38.929559+00:00",
+  "crs": "EPSG:32720",
+  "results": [
+    {
+      "routeId": "ruta9",
+      "geojson": "/home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/geography/processed/ruta9.geojson",
+      "world": "/home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/geography/processed/ruta9-prototype.json",
+      "counts": {
+        "osmNodes": 573,
+        "osmWays": 100,
+        "osmRelations": 2,
+        "roads": 73,
+        "buildings": 5,
+        "invalidGeometries": 0
+      },
+      "maxSourceObjectTimestamp": "2026-08-12T02:12:59Z"
+    },
+    {
+      "routeId": "mercado-petrolero",
+      "geojson": "/home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/geography/processed/mercado-petrolero.geojson",
+      "world": "/home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/geography/processed/mercado-petrolero.json",
+      "counts": {
+        "osmNodes": 786,
+        "osmWays": 140,
+        "osmRelations": 2,
+        "roads": 87,
+        "buildings": 9,
+        "invalidGeometries": 0
+      },
+      "maxSourceObjectTimestamp": "2026-10-12T17:53:05Z"
+    },
+    {
+      "routeId": "centro-yacuiba",
+      "geojson": "/home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/geography/processed/centro-yacuiba.geojson",
+      "world": "/home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/geography/processed/centro-yacuiba.json",
+      "counts": {
+        "osmNodes": 906,
+        "osmWays": 148,
+        "osmRelations": 9,
+        "roads": 72,
+        "buildings": 13,
+        "invalidGeometries": 0
+      },
+      "maxSourceObjectTimestamp": "2026-10-12T17:53:05Z"
+    }
+  ],
+  "gpkg": "geography/processed/yacuiba-rutas.gpkg"
+}

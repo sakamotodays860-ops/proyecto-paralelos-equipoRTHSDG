@@ -1,11 +1,15 @@
-import { Race } from './game/Race.js';
 import { BackendClient } from './game/BackendClient.js';
 import { mountParallelLab } from './game/ParallelLab.js';
 import { screens } from './components/screens.js';
+import { ROUTES } from './data/routes/RouteCatalog.js';
 import { createCar, updateCarVisuals } from './game/Car.js';
 import { VEHICLES, getVehicle } from './game/VehicleCatalog.js';
 import { TRACKS, getTrackDefinition } from './game/TrackCatalog.js';
-import { getTrackBounds, getTrackPoint } from './game/Track.js';
+import {
+  getTrackBounds,
+  getTrackLength,
+  getTrackPoint
+} from './game/Track.js';
 import {
   applyUpgrades,
   getUpgradePreview,
@@ -19,6 +23,8 @@ import {
 } from './storage/PlayerProfile.js';
 import { applyRendererQuality, getQualityProfile } from './game/QualityProfiles.js';
 import { AudioManager } from './game/AudioManager.js';
+import { mountMenuRoadBackdrop } from './components/MenuRoadBackdrop.js';
+import { MultiplayerClient } from './game/MultiplayerClient.js';
 import {
   getStoreItem,
   getItemEquipmentKey,
@@ -48,8 +54,24 @@ import {
   XP_REWARDS,
   levelForExperience
 } from './storage/PlayerProgression.js';
+import {
+  DRIVING_SCHOOL_KEY,
+  SCHOOL_LESSONS,
+  INTEGRAL_SEQUENCE,
+  loadDrivingSchoolProgress,
+  saveDrivingSchoolProgress,
+  recordDrivingSchoolResult,
+  recordTheoryExamAttempt,
+  markStudyLessonViewed,
+  markStudyLessonStudied,
+  moduleProgress,
+  integralSummary
+} from './storage/DrivingSchoolProgress.js';
 import * as THREE from 'three';
+import './styles/education-tokens.css';
 import './style.css';
+import './styles/education-ui.css';
+import './styles/study-guide.css';
 
 // ===================================
 // 1. INTERFAZ PRINCIPAL
@@ -66,8 +88,30 @@ let playerWallet = loadNeonWallet();
 let garageView = null;
 let progression = null;
 let playerProgression = null;
+let drivingSchoolProgress = loadDrivingSchoolProgress();
+let pendingSchoolLaunch = null;
+let pendingStudyChapterId = null;
 const audioManager = new AudioManager();
-
+const MENU_SETTINGS_KEY = 'conducir-yacuiba-menu-settings';
+let menuBackdropCleanup = null;
+const SCREEN_BACKGROUND_PATHS = Object.freeze({
+  welcome: '/backgrounds/nfs-welcome.jpg',
+  home: '/backgrounds/nfs-home.jpg',
+  quickRace: '/backgrounds/nfs-quick-race.jpg',
+  multiplayer: '/backgrounds/nfs-multiplayer.jpg',
+  championship: '/backgrounds/nfs-championship.jpg',
+  garage: '/backgrounds/nfs-garage.jpg',
+  economy: '/backgrounds/nfs-store.jpg',
+  tracks: '/backgrounds/nfs-tracks.webp',
+  challenges: '/backgrounds/nfs-championship.jpg',
+  stats: '/backgrounds/nfs-multiplayer.jpg',
+  laboratory: '/backgrounds/nfs-quick-race.jpg',
+  settings: '/backgrounds/nfs-garage.jpg',
+  about: '/backgrounds/nfs-welcome.jpg',
+  theoreticalExam: '/backgrounds/nfs-home.jpg',
+  practicalExam: '/backgrounds/nfs-home.jpg',
+  race: '/backgrounds/nfs-quick-race.jpg'
+});
 // ===================================
 // 2. ESCENA THREE.JS
 // ===================================
@@ -218,6 +262,8 @@ function scheduleBackendHealthCheck() {
 }
 
 function disposeRuntime() {
+  urbanPractice?.destroy();
+  urbanPractice = null;
   if (backendPollState.id !== null) {
     window.clearTimeout(backendPollState.id);
     backendPollState.id = null;
@@ -239,13 +285,28 @@ const uiContainer = document.getElementById('ui-container');
 const sceneContainer = document.getElementById('scene-container');
 const raceContainer = document.getElementById('race-container');
 const backendClient = new BackendClient();
+const multiplayerClient = new MultiplayerClient();
+const multiplayerProfileKey = 'neon-rush-multiplayer-profile';
+const SCREEN_ALIASES = Object.freeze({
+  home: 'welcome',
+  educationHome: 'welcome',
+  educationModes: 'welcome',
+  educationSchool: 'studyGuideEntry',
+  routes: 'practicalExam'
+});
 
 let currentScreen = 'welcome';
 let previousScreen = 'welcome';
+let selectedGeographicRouteId = 'ruta-9';
 let activeRace = null;
+let raceStartPending = false;
 let parallelLab = null;
+let urbanPractice = null;
+let urbanPracticeMountToken = 0;
 let backendSimulationActive = false;
 let backendStatus = 'disconnected';
+let onlineRaceStart = null;
+let selectedMultiplayerAvatar = '🚀';
 
 progression = new ProgressionManager({
   storage: globalThis.localStorage,
@@ -295,6 +356,68 @@ function updatePlayerProfile(changes) {
   });
   savePlayerProfile(playerProfile);
   if (changes.vehicleId || changes.customization) refreshHeroVehicle();
+}
+
+function readMenuSettings() {
+  try {
+    const stored = JSON.parse(globalThis.localStorage?.getItem(MENU_SETTINGS_KEY) ?? 'null');
+    return {
+      controls: stored?.controls === 'arrows' ? 'arrows' : 'wasd',
+      mode: ['guided', 'free', 'evaluation'].includes(stored?.mode) ? stored.mode : 'guided'
+    };
+  } catch {
+    return { controls: 'wasd', mode: 'guided' };
+  }
+}
+
+function syncMenuSettingsDialog() {
+  const dialog = uiContainer.querySelector('[data-menu-dialog]');
+  if (!dialog) return;
+  const volumeSettings = {
+    master: ['#menu-volume', 'master'],
+    music: ['#menu-music', 'music'],
+    effects: ['#menu-effects', 'effects'],
+    engine: ['#menu-engine', 'engine'],
+    environment: ['#menu-environment', 'environment']
+  };
+  const quality = dialog.querySelector('#menu-quality');
+  const controls = dialog.querySelector('#menu-controls');
+  for (const [setting, [selector, outputName]] of Object.entries(volumeSettings)) {
+    const input = dialog.querySelector(selector);
+    const output = dialog.querySelector(`[data-menu-volume-output="${outputName}"]`);
+    input.value = String(audioManager.settings[setting]);
+    if (output) output.value = output.textContent = `${input.value}%`;
+  }
+  dialog.querySelector('#menu-muted').checked = audioManager.settings.muted;
+  quality.value = playerProfile.quality;
+  controls.value = readMenuSettings().controls;
+}
+
+function saveMenuSettings() {
+  const dialog = uiContainer.querySelector('[data-menu-dialog]');
+  if (!dialog) return;
+  const audioSettings = {
+    master: Number(dialog.querySelector('#menu-volume').value),
+    music: Number(dialog.querySelector('#menu-music').value),
+    effects: Number(dialog.querySelector('#menu-effects').value),
+    engine: Number(dialog.querySelector('#menu-engine').value),
+    environment: Number(dialog.querySelector('#menu-environment').value),
+    muted: dialog.querySelector('#menu-muted').checked
+  };
+  const quality = dialog.querySelector('#menu-quality').value;
+  const controls = dialog.querySelector('#menu-controls').value === 'arrows' ? 'arrows' : 'wasd';
+  audioManager.applySettings(audioSettings);
+  const profile = applyRendererQuality(renderer, quality);
+  updatePlayerProfile({ quality });
+  keyLight.castShadow = profile.shadows;
+  try {
+    globalThis.localStorage?.setItem(MENU_SETTINGS_KEY, JSON.stringify({ ...readMenuSettings(), controls }));
+  } catch (error) {
+    console.warn('No se pudo guardar la preferencia de controles.', error);
+  }
+  dialog.close();
+  const status = uiContainer.querySelector('[data-menu-status]');
+  if (status) status.textContent = 'Configuración guardada.';
 }
 
 function migrateLegacyGarageOwnership() {
@@ -856,9 +979,9 @@ function getOwnedVehicleIds() {
     .map(({ id }) => id);
 }
 
-function fillVehicleSelect(select, selectedId) {
+function fillVehicleSelect(select, selectedId, availableIds = getOwnedVehicleIds()) {
   if (!select) return;
-  const ownedIds = new Set(getOwnedVehicleIds());
+  const ownedIds = new Set(availableIds);
   const vehicles = VEHICLES.filter(({ id }) => ownedIds.has(id));
   select.innerHTML = vehicles.map(({ id, name }) =>
     `<option value="${id}">${name}</option>`
@@ -917,6 +1040,64 @@ function renderTrackPreviews(root = uiContainer) {
     const preview = root.querySelector(`[data-track-preview="${track.id}"]`);
     if (preview) preview.innerHTML = createTrackPreview(track.id);
   }
+
+  const inspector = root.querySelector('[data-track-inspector]');
+  if (!inspector) return;
+
+  const renderInspector = (trackId) => {
+    const track = getTrackDefinition(trackId);
+    const featureLabels = {
+      ramp: 'Rampa de salto',
+      boost: 'Zona de impulso',
+      sand: 'Terreno de baja tracción'
+    };
+    const features = track.zones.map((zone) =>
+      featureLabels[zone.type] ?? zone.type
+    );
+    const selectedCard = root.querySelector(
+      `[data-track-card="${track.id}"]`
+    );
+    root.querySelectorAll('[data-track-card]').forEach((card) => {
+      card.classList.toggle('is-inspected', card === selectedCard);
+    });
+
+    inspector.innerHTML = `
+      <span class="track-inspector-kicker">TELEMETRÍA DEL CIRCUITO</span>
+      <h2>${track.name}</h2>
+      <div class="track-preview track-preview-large">
+        ${createTrackPreview(track.id)}
+      </div>
+      <p class="track-inspector-description">${track.description}</p>
+      <div class="track-spec-grid">
+        <div><span>Longitud</span><strong>${Math.round(
+          getTrackLength(track.id)
+        )} m</strong></div>
+        <div><span>Ancho</span><strong>${track.width} m</strong></div>
+        <div><span>Dificultad</span><strong>${track.difficulty}</strong></div>
+        <div><span>Sectores</span><strong>${
+          track.checkpoints.length
+        }</strong></div>
+      </div>
+      <div class="track-inspector-features">
+        <span>ELEMENTOS DEL TRAZADO</span>
+        <p>${features.join(' · ') || 'Trazado estándar'}</p>
+      </div>
+      <button class="primary" type="button"
+        data-start-track="${track.id}">PREPARAR CARRERA</button>
+    `;
+  };
+
+  for (const card of root.querySelectorAll('[data-track-card]')) {
+    const activate = () => renderInspector(card.dataset.trackCard);
+    card.addEventListener('pointerenter', activate);
+    card.addEventListener('focusin', activate);
+    card.addEventListener('pointerdown', activate);
+  }
+
+  const initialTrack = TRACKS.some(({ id }) =>
+    id === playerProfile.selectedTrack
+  ) ? playerProfile.selectedTrack : TRACKS[0].id;
+  renderInspector(initialTrack);
 }
 
 function updateRaceTrackSummary() {
@@ -954,6 +1135,18 @@ function updateRaceConfigurationSummary() {
 function updateGarageStats(vehicleId = playerProfile.vehicleId) {
   const target = document.getElementById('garageStats');
   if (!target) return;
+  if (currentScreen === 'educationGarage') {
+    const vehicle = getVehicle(vehicleId);
+    target.innerHTML = `
+      <dl class="edu-spec-list">
+        <div><dt>Longitud del modelo</dt><dd>${vehicle.length.toFixed(2)} m</dd></div>
+        <div><dt>Ancho del modelo</dt><dd>${vehicle.width.toFixed(2)} m</dd></div>
+        <div><dt>Batalla del modelo</dt><dd>${vehicle.wheelbase.toFixed(2)} m</dd></div>
+      </dl><p class="edu-muted">Dimensiones de la malla procedural; no son especificaciones homologadas.</p>`;
+    const upgrades = document.getElementById('garageUpgrades');
+    if (upgrades) upgrades.textContent = 'Los atributos de carrera y las mejoras arcade no se aplican a la práctica educativa.';
+    return;
+  }
   const vehicle = applyUpgrades(
     getVehicle(vehicleId),
     playerWallet.upgrades
@@ -1018,7 +1211,7 @@ async function checkBackendConnection() {
   }
 }
 
-function showScreen(screenName) {
+function renderScreen(screenName) {
   if (!screens[screenName]) {
     console.error(`Pantalla desconocida: ${screenName}`);
     return;
@@ -1031,8 +1224,24 @@ function showScreen(screenName) {
     sceneContainer.style.display = 'block';
   }
 
+  if (urbanPractice) {
+    urbanPractice.destroy();
+    urbanPractice = null;
+    urbanPracticeMountToken += 1;
+  }
+  if (menuBackdropCleanup) {
+    menuBackdropCleanup();
+    menuBackdropCleanup = null;
+  }
+  if (screenName !== currentScreen) urbanPracticeMountToken += 1;
+
   if (screenName !== currentScreen) {
     previousScreen = currentScreen;
+  }
+
+  if (currentScreen === 'multiplayer' && screenName !== 'multiplayer' &&
+      screenName !== 'race' && multiplayerClient.room) {
+    multiplayerClient.leaveRoom();
   }
 
   currentScreen = screenName;
@@ -1041,12 +1250,142 @@ function showScreen(screenName) {
   parallelLab?.destroy();
   parallelLab = null;
   uiContainer.innerHTML = screens[screenName];
-
-  if (screenName === 'laboratory') {
+  uiContainer.dataset.screen = screenName;
+  if (screenName === 'welcome') {
+    menuBackdropCleanup = mountMenuRoadBackdrop(uiContainer);
+    syncMenuSettingsDialog();
+  }
+  if (screenName === 'geographicPractice') {
+    const route = ROUTES.find(({ id }) => id === selectedGeographicRouteId) ?? ROUTES[0];
+    selectedGeographicRouteId = route.id;
+    const geographicRoot = uiContainer.querySelector('[data-geographic-root]');
+    geographicRoot.dataset.routeId = route.id;
+    const routeName = geographicRoot.querySelector('[data-route-name]');
+    if (routeName) routeName.textContent = route.name;
+    const routeStatus = geographicRoot.querySelector('.edu-drive__header .edu-status');
+    if (routeStatus) routeStatus.textContent = `Vista previa geográfica · ${Math.round(route.distanceKm * 1000)} m · OSM`;
+    const progress = geographicRoot.querySelector('.edu-drive__nav progress');
+    if (progress) progress.max = Math.round(route.distanceKm * 1000);
+    const position = geographicRoot.querySelector('[data-position]');
+    if (position) position.textContent = `0 / ${Math.round(route.distanceKm * 1000)} m`;
+  }
+  if (screenName === 'studyGuideEntry') {
+    const mountToken = ++urbanPracticeMountToken;
+    drivingSchoolProgress = loadDrivingSchoolProgress();
+    import('./components/StudyGuide.js').then(({ mountStudyGuide }) => {
+      if (currentScreen !== 'studyGuideEntry' || mountToken !== urbanPracticeMountToken) return;
+      mountStudyGuide(uiContainer, drivingSchoolProgress, {
+        initialChapterId: pendingStudyChapterId,
+        markViewed: (progress, chapterId) => markStudyLessonViewed(progress, chapterId),
+        markStudied: (progress, chapterId) => markStudyLessonStudied(progress, chapterId),
+        onProgressChange: (progress) => {
+          drivingSchoolProgress = progress;
+          saveDrivingSchoolProgress(progress);
+        }
+      });
+      pendingStudyChapterId = null;
+    }).catch((error) => console.error('No se pudo cargar la guía de estudio:', error));
+  }
+  if (screenName === 'theoreticalExam') {
+    const mountToken = ++urbanPracticeMountToken;
+    drivingSchoolProgress = loadDrivingSchoolProgress();
+    import('./components/TheoryExam.js').then(({ mountTheoryExam }) => {
+      if (currentScreen !== 'theoreticalExam' || mountToken !== urbanPracticeMountToken) return;
+      mountTheoryExam(uiContainer, drivingSchoolProgress, {
+        onProgressChange: ({ type, attempt }) => {
+          if (type !== 'record-theory-exam') return null;
+          const updated = recordTheoryExamAttempt(drivingSchoolProgress, attempt);
+          if (!saveDrivingSchoolProgress(updated)) return null;
+          drivingSchoolProgress = updated;
+          return updated;
+        },
+        onStudyChapter: (chapterId) => {
+          pendingStudyChapterId = chapterId;
+          showScreen('studyGuideEntry');
+        }
+      });
+    }).catch((error) => console.error('No se pudo cargar el examen teórico:', error));
+  }
+  const educationHeading = uiContainer.querySelector('.edu-screen h1');
+  if (educationHeading) {
+    educationHeading.tabIndex = -1;
+    educationHeading.focus({ preventScroll: true });
+  }
+  uiContainer.style.setProperty(
+    '--screen-background',
+    `url("${SCREEN_BACKGROUND_PATHS[screenName] ??
+      SCREEN_BACKGROUND_PATHS.home}")`
+  );
+  if (screenName === 'laboratory' || screenName === 'educationLaboratory') {
     parallelLab = mountParallelLab(uiContainer, {
       client: backendClient,
       setStatus: setBackendStatus
     });
+  }
+  if (screenName === 'urbanPractice') {
+    const mountToken = ++urbanPracticeMountToken;
+    import('./app/UrbanPracticeController.js').then(({ UrbanPracticeController }) => {
+      if (currentScreen !== 'urbanPractice' || mountToken !== urbanPracticeMountToken) return;
+      const trainingSelect = uiContainer.querySelector('[data-training-traffic-mode]');
+      if (pendingSchoolLaunch && trainingSelect) {
+        trainingSelect.value = pendingSchoolLaunch.mode;
+        trainingSelect.disabled = true;
+        trainingSelect.setAttribute('aria-label', 'Escenario fijado por la lección escolar');
+      }
+      urbanPractice = new UrbanPracticeController(uiContainer.querySelector('[data-urban-root]'), {
+        trainingContext: pendingSchoolLaunch,
+        trainingContextForExercise: (mode) => {
+          const lesson = SCHOOL_LESSONS.find((entry) => entry.id === 'stop' && mode === 'none') ??
+            SCHOOL_LESSONS.find((entry) => entry.mode === mode);
+          return lesson ? { lessonId: lesson.id, mode, integral: false } : null;
+        },
+        audioManager,
+        onExit: (reason) => {
+          if (reason === 'exit') {
+            showScreen('welcome');
+            pendingSchoolLaunch = null;
+          }
+        },
+        onResult: (context, summary, status) => recordSchoolResult(context, summary, status),
+        playHorn: () => audioManager.playSfx('horn')
+      });
+    }).catch((error) => console.error('No se pudo cargar la conducción urbana:', error));
+  }
+  if (screenName === 'geographicPractice') {
+    const mountToken = ++urbanPracticeMountToken;
+    const route = ROUTES.find(({ id }) => id === selectedGeographicRouteId) ?? ROUTES[0];
+    Promise.all([
+      import('./app/UrbanPracticeController.js'),
+      import('./simulator/geography/GeographicWorldLoader.js'),
+      import('./components/GeographicDrivingView.js'),
+      import('./simulator/world/BuildingGenerator.js'),
+      import('./simulator/driving/RoadSurface.js')
+    ]).then(async ([{ UrbanPracticeController }, { loadGeographicWorld }, { GeographicDrivingView }, { pointInFootprint }, { isWithinRoadNetwork }]) => {
+      if (currentScreen !== 'geographicPractice' || mountToken !== urbanPracticeMountToken) return;
+      const world = await loadGeographicWorld({ mapUrl: route.geometry, expectedRouteId: route.id });
+      if (currentScreen !== 'geographicPractice' || mountToken !== urbanPracticeMountToken) return;
+      const routePath = world.routePath;
+      // Place the practice start a short distance inside the same OSM candidate
+      // route so the first view is beyond the junction mouth and the car begins
+      // on a stable road segment. The source route geometry is left untouched.
+      const startOffsetM = Math.min(16, routePath.lengthM * 0.08);
+      const path = sliceRoutePathAtDistance(routePath.coordinatesLocalXZ, startOffsetM);
+      const dx = path[1].x - path[0].x, dz = path[1].z - path[0].z;
+      const xs = path.map(({ x }) => x), zs = path.map(({ z }) => z), margin = 45;
+      const scenario = { id: `${route.id}-candidate`, routeName: route.name,
+        startName: route.start, destinationName: route.destination,
+        start: { ...path[0], heading: Math.atan2(dx, -dz) }, destination: { ...path.at(-1), radiusM: 4 },
+        path, distanceM: Math.round(routePath.lengthM - startOffsetM),
+        bounds: { minX: Math.min(...xs) - margin, maxX: Math.max(...xs) + margin,
+          minZ: Math.min(...zs) - margin, maxZ: Math.max(...zs) + margin } };
+      urbanPractice = new UrbanPracticeController(uiContainer.querySelector('[data-geographic-root]'), {
+        routeId: route.id, scenario, viewFactory: (host) => new GeographicDrivingView(host, world, { quality: playerProfile.quality }),
+        audioManager,
+        onExit: (reason) => { if (reason === 'exit') showScreen('welcome'); },
+        collisionTest: (state) => !isWithinRoadNetwork(state, world.roads) || world.buildings.some(({ footprint }) => pointInFootprint([state.x, state.z], footprint)),
+        playHorn: () => audioManager.playSfx('horn')
+      });
+    }).catch((error) => console.error('No se pudo cargar el prototipo geográfico:', error));
   }
 
   if (screenName === 'quickRace') {
@@ -1077,10 +1416,19 @@ function showScreen(screenName) {
     }
   }
 
-  if (screenName === 'garage') {
+  if (screenName === 'multiplayer') {
+    initializeMultiplayerScreen();
+    renderMultiplayerRoom();
+  }
+
+  if (screenName === 'garage' || screenName === 'educationGarage') {
+    const garageVehicleIds = screenName === 'educationGarage'
+      ? VEHICLES.map(({ id }) => id)
+      : getOwnedVehicleIds();
     fillVehicleSelect(
       document.getElementById('garageVehicle'),
-      playerProfile.vehicleId
+      playerProfile.vehicleId,
+      garageVehicleIds
     );
     fillCosmeticSelect(
       'garageBodyColor', 'paint', playerProfile.customization.bodyColor
@@ -1102,7 +1450,7 @@ function showScreen(screenName) {
       document.getElementById('garagePreview'),
       playerProfile,
       {
-        availableVehicleIds: getOwnedVehicleIds(),
+        availableVehicleIds: garageVehicleIds,
         onProfileChange: (profile) => {
           updatePlayerProfile(profile);
           updateGarageStats(profile.vehicleId);
@@ -1139,26 +1487,468 @@ function showScreen(screenName) {
     renderPlayerProgression();
   }
 
-  if (screenName === 'settings') {
+  if (screenName === 'settings' || screenName === 'educationSettings') {
     const quality = document.getElementById('graphicsQuality');
     const master = document.getElementById('masterVolume');
     const music = document.getElementById('musicVolume');
     const effects = document.getElementById('effectsVolume');
+    const engine = document.getElementById('engineVolume');
+    const environment = document.getElementById('environmentVolume');
     const mute = document.getElementById('muteAudio');
+    const shuffle = document.getElementById('shuffleMusic');
 
     quality.value = playerProfile.quality;
     master.value = audioManager.settings.master;
     music.value = audioManager.settings.music;
     effects.value = audioManager.settings.effects;
+    if (engine) engine.value = audioManager.settings.engine;
+    if (environment) environment.value = audioManager.settings.environment;
     mute.checked = audioManager.settings.muted;
+    shuffle.checked = Boolean(audioManager.settings.shuffle);
     document.getElementById('graphicsQualityDescription').textContent =
       `${getQualityProfile(playerProfile.quality).label}: resolución, sombras, distancia de dibujado y decoración ajustadas.`;
   }
 }
 
+function renderDrivingSchool() {
+  drivingSchoolProgress = loadDrivingSchoolProgress();
+  const fundamentalsOpen = ['controls', 'stop', 'yield'].some((id) => drivingSchoolProgress.lessons[id]?.status === 'completed');
+  const urbanOpen = ['turn', 'intersection', 'roundabout'].some((id) => drivingSchoolProgress.lessons[id]?.status === 'completed');
+  for (const moduleId of ['fundamentals', 'urban', 'parking', 'practical']) {
+    const progress = moduleProgress(drivingSchoolProgress, moduleId);
+    const progressLabel = uiContainer.querySelector('[data-school-module-progress="' + moduleId + '"]');
+    if (progressLabel) progressLabel.textContent = 'Progreso: ' + progress.done + '/' + progress.total + ' · ' + progress.percent + '%';
+    const host = uiContainer.querySelector('[data-school-lessons="' + moduleId + '"]');
+    if (!host) continue;
+    host.replaceChildren();
+    for (const lesson of SCHOOL_LESSONS.filter((entry) => entry.module === moduleId)) {
+      const record = drivingSchoolProgress.lessons[lesson.id];
+      const card = document.createElement('article');
+      card.className = 'edu-school__lesson';
+      const title = document.createElement('h3'); title.textContent = lesson.title;
+      const description = document.createElement('p'); description.textContent = lesson.description;
+      const status = document.createElement('small');
+      status.textContent = record ? (record.status === 'completed' ? 'Completado' : record.status === 'needs-practice' ? 'Requiere práctica' : 'En progreso') : 'No iniciado';
+      if (record?.attempts) status.textContent += ' · ' + record.attempts + ' intentos · último ' + (record.lastScore ?? '—') + '/100 · mejor ' + (record.bestScore ?? '—') + '/100';
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'edu-button edu-button--secondary';
+      const unlocked = moduleId === 'fundamentals' || (moduleId === 'urban' && fundamentalsOpen) || (moduleId === 'parking' && urbanOpen) || moduleId === 'practical';
+      button.dataset.schoolLesson = lesson.id; button.disabled = !unlocked;
+      button.textContent = !unlocked ? 'Completa una lección anterior para desbloquear' : record?.attempts ? 'Repetir práctica' : 'Iniciar lección';
+      card.append(title, description, status, button); host.append(card);
+    }
+  }
+  const historyHost = uiContainer.querySelector('[data-school-history]');
+  if (historyHost) {
+    historyHost.replaceChildren();
+    const entries = drivingSchoolProgress.history.slice(-8).reverse();
+    if (!entries.length) { const empty = document.createElement('p'); empty.textContent = 'Aún no hay prácticas guardadas.'; historyHost.append(empty); }
+    for (const entry of entries) {
+      const lesson = SCHOOL_LESSONS.find((item) => item.id === entry.lessonId);
+      const row = document.createElement('p');
+      row.textContent = (lesson?.title ?? entry.lessonId) + ' · ' +
+        (entry.conePractice?.status === 'failed' ? `Prueba reprobada · ${entry.conePractice.opportunitiesUsed}/2 oportunidades · ${entry.conePractice.contactCount} contactos` : entry.status === 'completed' ? entry.score + '/100' + (entry.exerciseCompleted ? '' : ' · Requiere práctica') : entry.status === 'failed' ? 'Reprobada' : 'Abandonada') +
+        ' · ' + (entry.errors?.length ?? 0) + ' errores · ' + (entry.correctActions?.length ?? 0) + ' acciones correctas · ' +
+        new Date(entry.at).toLocaleString();
+      historyHost.append(row);
+    }
+  }
+  const integralLabel = uiContainer.querySelector('[data-integral-progress]');
+  const run = drivingSchoolProgress.integral;
+  if (integralLabel && run?.results?.length) {
+    const summary = integralSummary(run.results);
+    integralLabel.textContent = run.active ? 'Secuencia en curso · ' + summary.completed + '/' + summary.total + ' · promedio global ' + summary.score + '/100' :
+      run.completedAt ? 'Última secuencia · ' + summary.completed + '/' + summary.total + ' · resultado ' + summary.score + '/100' : integralLabel.textContent;
+  }
+}
+
+function recordSchoolResult(context, summary, status = 'completed') {
+  const lessonId = typeof context === 'string' ? context : context?.lessonId;
+  if (!lessonId) return;
+  const eventTypes = [...(summary?.events ?? []), ...(summary?.positive ?? [])].map((event) => event.type);
+  const requiredEvents = {
+    controls: ['stop-sign-stopped', 'stop-sign-completed'], stop: ['stop-sign-completed'],
+    yield: ['yield-completed', 'yield-clear'], turn: ['turn-completed'],
+    intersection: ['turn-completed'], roundabout: ['roundabout-exit'],
+    parking: ['parking-completed'], parallel: ['parking-completed'], reverse: ['parking-completed'],
+    'cone-parking-battery': ['cone-practice-completed'], 'cone-parking-parallel': ['cone-practice-completed'],
+    'cone-parking-reverse': ['cone-practice-completed'], 'cone-slalom': ['cone-practice-completed'], 'cone-precision': ['cone-practice-completed']
+  }[lessonId] ?? [];
+  const exerciseCompleted = requiredEvents.some((type) => eventTypes.includes(type));
+  const durationSeconds = urbanPractice?.session?.startedAt && urbanPractice?.session?.finishedAt
+    ? (urbanPractice.session.finishedAt - urbanPractice.session.startedAt) / 1000 : 0;
+  drivingSchoolProgress = recordDrivingSchoolResult(drivingSchoolProgress, {
+    lessonId, id: urbanPractice?.session?.id, status, durationSeconds, exerciseCompleted,
+    score: summary?.score ?? 0, verifiedRuleEvents: summary?.verifiedRuleEvents ?? 0,
+    simulatedExerciseEvents: summary?.simulatedExerciseEvents ?? 0, positiveActions: summary?.positiveActions ?? 0,
+    eventTypes: [...(summary?.events ?? []), ...(summary?.positive ?? [])].map((event) => event.type),
+    errors: (summary?.events ?? []).filter((event) => event.points < 0).map((event) => event.type),
+    correctActions: (summary?.positive ?? []).map((event) => event.type), conePractice: summary?.conePractice ?? null
+  });
+  saveDrivingSchoolProgress(drivingSchoolProgress);
+  if (pendingSchoolLaunch?.integral) {
+    const integral = drivingSchoolProgress.integral ?? { stageIndex: 0, results: [], active: true, completedAt: null };
+    const stage = INTEGRAL_SEQUENCE[integral.stageIndex];
+    if (stage === lessonId && status === 'completed') {
+        integral.results.push({
+          lessonId, score: summary?.score ?? 0, status, exerciseCompleted,
+          errors: (summary?.events ?? []).filter((event) => event.points < 0).map((event) => event.type),
+          correctActions: (summary?.positive ?? []).map((event) => event.type),
+          observations: summary?.simulatedExerciseEvents ?? 0,
+          verifiedRuleEvents: summary?.verifiedRuleEvents ?? 0
+        });
+      integral.stageIndex += 1;
+      integral.active = status === 'completed' && integral.stageIndex < INTEGRAL_SEQUENCE.length;
+      if (!integral.active) integral.completedAt = Date.now();
+      drivingSchoolProgress.integral = integral;
+      saveDrivingSchoolProgress(drivingSchoolProgress);
+    }
+  }
+  const panel = uiContainer.querySelector('[data-evaluation-summary]');
+  if (panel && pendingSchoolLaunch) {
+    const message = document.createElement('p'); message.className = 'edu-school__saved';
+    message.textContent = exerciseCompleted
+      ? 'Resultado guardado: ejercicio realizado según los criterios educativos internos.'
+      : 'Resultado guardado como práctica por revisar; la maniobra objetivo no quedó registrada.';
+    panel.append(message);
+    if (pendingSchoolLaunch.integral && drivingSchoolProgress.integral?.active) {
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'edu-button edu-button--primary'; button.dataset.schoolContinue = 'true'; button.textContent = 'Guardar y continuar al siguiente ejercicio';
+      panel.append(button);
+    } else {
+      if (pendingSchoolLaunch.integral && drivingSchoolProgress.integral?.completedAt) {
+        const final = integralSummary(drivingSchoolProgress.integral.results);
+        const report = document.createElement('section'); report.className = 'edu-school__final';
+        const heading = document.createElement('h2'); heading.textContent = 'Resultado integral · ' + final.score + '/100';
+        const advice = document.createElement('p');
+        advice.textContent = final.needsPractice ? 'Recomendación: repite los ejercicios con menor puntuación antes de cerrar la secuencia.' : 'Buen recorrido: mantén estas prácticas seguras en el modo educativo.';
+        const stages = document.createElement('p');
+        stages.textContent = drivingSchoolProgress.integral.results.map((item) => {
+          const lesson = SCHOOL_LESSONS.find((candidate) => candidate.id === item.lessonId);
+          return (lesson?.title ?? item.lessonId) + ': ' + item.score + '/100' + (item.exerciseCompleted ? '' : ' (requiere práctica)');
+        }).join(' · ');
+        const errors = drivingSchoolProgress.integral.results.reduce((sum, item) => sum + (item.errors?.length ?? 0), 0);
+        const positives = drivingSchoolProgress.integral.results.reduce((sum, item) => sum + (item.correctActions?.length ?? 0), 0);
+        const detail = document.createElement('p');
+        detail.textContent = errors + ' errores puntuables · ' + positives + ' acciones correctas reconocidas en los ejercicios.';
+        report.append(heading, stages, detail, advice); panel.append(report);
+        const repeat = document.createElement('button'); repeat.type = 'button'; repeat.className = 'edu-button edu-button--secondary'; repeat.dataset.screen = 'welcome'; repeat.textContent = 'INICIO';
+        panel.append(repeat);
+        return;
+      }
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'edu-button edu-button--secondary'; button.dataset.screen = 'welcome'; button.textContent = 'INICIO';
+      panel.append(button);
+    }
+  }
+}
+
+function showScreen(screenName) {
+  screenName = SCREEN_ALIASES[screenName] ?? screenName;
+  if (!screens[screenName]) {
+    console.error(`Pantalla desconocida: ${screenName}`);
+    return;
+  }
+
+  if (raceStartPending && screenName !== 'race') {
+    raceStartPending = false;
+  }
+  renderScreen(screenName);
+  if (screenName === 'urbanPractice' || screenName === 'geographicPractice') mountDrivingAudioControls();
+}
+
+function mountDrivingAudioControls() {
+  const root = uiContainer.querySelector('[data-urban-root]');
+  const panel = root?.querySelector('.edu-drive__panel');
+  if (!root || !panel) return;
+  const controls = document.createElement('details'); controls.className = 'edu-audio-controls'; controls.dataset.audioControls = 'true';
+  controls.innerHTML = `<summary>Audio <span data-audio-status>Se activa al iniciar la conducción</span></summary>
+    <div><label>Volumen general <input id="drivingMasterVolume" data-audio-setting="master" type="range" min="0" max="100"></label>
+    <label>Motor <input id="drivingEngineVolume" data-audio-setting="engine" type="range" min="0" max="100"></label>
+    <label>Efectos <input id="drivingEffectsVolume" data-audio-setting="effects" type="range" min="0" max="100"></label>
+    <label>Tráfico y ambiente <input id="drivingEnvironmentVolume" data-audio-setting="environment" type="range" min="0" max="100"></label>
+    <label><input id="drivingMuteAudio" type="checkbox"> Silenciar todo</label>
+    <button type="button" data-audio-activate>Activar / reintentar sonido</button></div>`;
+  controls.querySelector('[data-audio-status]').textContent = audioManager.context?.state === 'running' ? 'Audio activo' : 'Se activa al iniciar la conducción';
+  for (const slider of controls.querySelectorAll('[data-audio-setting]')) slider.value = audioManager.settings[slider.dataset.audioSetting];
+  controls.querySelector('#drivingMuteAudio').checked = audioManager.settings.muted;
+  panel.append(controls);
+}
+
+function getMultiplayerProfile() {
+  try {
+    const stored = JSON.parse(
+      globalThis.localStorage?.getItem(multiplayerProfileKey) ?? 'null'
+    );
+    return {
+      name: typeof stored?.name === 'string'
+        ? stored.name.slice(0, 16)
+        : playerProgression?.profile.alias || 'NEON PILOT',
+      avatar: typeof stored?.avatar === 'string' ? stored.avatar : '🚀'
+    };
+  } catch (error) {
+    console.warn('Unable to load multiplayer profile.', error);
+    return { name: 'NEON PILOT', avatar: '🚀' };
+  }
+}
+
+function saveMultiplayerProfile(profile) {
+  try {
+    globalThis.localStorage?.setItem(
+      multiplayerProfileKey,
+      JSON.stringify({
+        name: String(profile.name).trim().slice(0, 16),
+        avatar: profile.avatar
+      })
+    );
+    return true;
+  } catch (error) {
+    console.error('Unable to save multiplayer profile.', error);
+    return false;
+  }
+}
+
+function setMultiplayerMessage(message, success = false) {
+  const element = document.getElementById('multiplayerMessage');
+  if (!element) return;
+  element.textContent = message;
+  element.classList.toggle('is-success', success);
+}
+
+function initializeMultiplayerScreen() {
+  const profile = getMultiplayerProfile();
+  const name = document.getElementById('multiplayerName');
+  const avatar = document.getElementById('multiplayerAvatar');
+  if (name) name.value = profile.name;
+  selectedMultiplayerAvatar = profile.avatar;
+  if (avatar) {
+    avatar.value = profile.avatar.startsWith('data:image/') ? '🚀' : profile.avatar;
+  }
+  renderAvatarPreview(
+    document.getElementById('multiplayerAvatarPreview'),
+    selectedMultiplayerAvatar
+  );
+  document.getElementById('newRoomTrack').value =
+    playerProfile.selectedTrack;
+}
+
+function renderAvatarPreview(container, avatar) {
+  if (!container) return;
+  if (typeof avatar === 'string' &&
+      /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(avatar) &&
+      avatar.length <= 32_000) {
+    const image = document.createElement('img');
+    image.src = avatar;
+    image.alt = 'Foto de perfil';
+    container.replaceChildren(image);
+  } else {
+    container.textContent = avatar || '🚀';
+  }
+}
+
+async function optimizeMultiplayerAvatar(file) {
+  if (!file || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+    throw new Error('Selecciona una imagen PNG, JPG o WebP.');
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error('La imagen debe pesar menos de 5 MB.');
+  }
+  const bitmap = await createImageBitmap(file);
+  try {
+    const side = Math.min(bitmap.width, bitmap.height);
+    const canvas = document.createElement('canvas');
+    canvas.width = 96;
+    canvas.height = 96;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('No se pudo procesar la imagen.');
+    context.drawImage(
+      bitmap,
+      (bitmap.width - side) / 2,
+      (bitmap.height - side) / 2,
+      side,
+      side,
+      0,
+      0,
+      96,
+      96
+    );
+    let optimized = canvas.toDataURL('image/webp', 0.72);
+    if (optimized.length > 30_000) {
+      optimized = canvas.toDataURL('image/jpeg', 0.5);
+    }
+    if (optimized.length > 32_000) {
+      throw new Error('La imagen no se pudo reducir lo suficiente.');
+    }
+    return optimized;
+  } finally {
+    bitmap.close();
+  }
+}
+
+function renderMultiplayerRoom() {
+  if (currentScreen !== 'multiplayer') return;
+  const room = multiplayerClient.room;
+  const actions = document.getElementById('multiplayerActions');
+  const lobby = document.getElementById('multiplayerLobby');
+  if (!actions || !lobby) return;
+  actions.hidden = Boolean(room);
+  lobby.hidden = !room;
+  if (!room) return;
+
+  const isHost = room.hostId === multiplayerClient.playerId;
+  const waiting = room.status === 'waiting';
+  document.getElementById('multiplayerRoomCode').textContent = room.code;
+  document.getElementById('roomTrack').value = room.settings.trackId;
+  document.getElementById('roomBots').checked = room.settings.addBots;
+  document.getElementById('roomTrack').disabled = !isHost || !waiting;
+  document.getElementById('roomBots').disabled = !isHost || !waiting;
+  document.getElementById('startOnlineRace').hidden = !isHost || !waiting;
+  document.getElementById('roomPlayerCount').textContent =
+    `${room.playerCount}/${room.maxPlayers} PILOTOS`;
+  document.getElementById('roomBotSummary').textContent =
+    room.botsToAdd > 0
+      ? `Se añadirán ${room.botsToAdd} bots al iniciar para completar una parrilla de hasta ${room.maxPlayers}.`
+      : room.settings.addBots
+        ? 'La sala está llena; no se necesitan bots.'
+        : 'Los bots están desactivados.';
+
+  const players = document.getElementById('roomPlayers');
+  players.replaceChildren();
+  for (const participant of room.players) {
+    const card = document.createElement('article');
+    card.className = `room-player-card${participant.isBot ? ' is-bot' : ''}`;
+    const avatar = document.createElement('span');
+    avatar.className = 'room-player-avatar';
+      renderAvatarPreview(avatar, participant.avatar);
+    const info = document.createElement('span');
+    info.className = 'room-player-info';
+    const name = document.createElement('strong');
+    name.textContent = participant.name;
+    const role = document.createElement('small');
+    role.textContent = participant.isBot
+      ? 'BOT'
+      : participant.isHost ? 'ANFITRIÓN' : 'PILOTO';
+    info.append(name, role);
+    card.append(avatar, info);
+    players.append(card);
+  }
+
+  if (!waiting) {
+    setMultiplayerMessage('Carrera iniciada: conectando con la parrilla.', true);
+  }
+}
+
+function currentMultiplayerProfile() {
+  const name = document.getElementById('multiplayerName')?.value.trim();
+  const avatar = document.getElementById('multiplayerAvatar')?.value;
+  if (!name || name.length > 16) {
+    throw new Error('El nombre debe contener entre 1 y 16 caracteres.');
+  }
+  const profile = {
+    name,
+    avatar: selectedMultiplayerAvatar || avatar,
+    vehicleId: playerProfile.vehicleId
+  };
+  saveMultiplayerProfile(profile);
+  return profile;
+}
+
+multiplayerClient.on('room:state', () => renderMultiplayerRoom());
+multiplayerClient.on('room:left', () => {
+  renderMultiplayerRoom();
+  setMultiplayerMessage('Saliste de la sala.', true);
+});
+multiplayerClient.on('error', (message) => {
+  setMultiplayerMessage(message.message || 'Error en la sala.');
+});
+multiplayerClient.on('disconnected', () => {
+  if (currentScreen === 'multiplayer' && !activeRace) {
+    renderMultiplayerRoom();
+    setMultiplayerMessage('Conexión interrumpida. Intentando reconectar…');
+  }
+});
+multiplayerClient.on('reconnected', () => {
+  if (currentScreen === 'multiplayer' && !activeRace) {
+    renderMultiplayerRoom();
+    setMultiplayerMessage(
+      'Conexión restablecida. La sala anterior ya no está activa; crea una sala o vuelve a unirte.',
+      true
+    );
+  }
+});
+multiplayerClient.on('reconnect_failed', () => {
+  if (currentScreen === 'multiplayer' && !activeRace) {
+    renderMultiplayerRoom();
+    setMultiplayerMessage(
+      'No se pudo restablecer la conexión. Comprueba que el servidor esté activo e inténtalo de nuevo.'
+    );
+  }
+});
+multiplayerClient.on('race:started', (message) => {
+  const trackId = message.trackId;
+  if (!TRACKS.some((track) => track.id === trackId)) {
+    setMultiplayerMessage('El servidor envió un circuito no válido.');
+    return;
+  }
+  onlineRaceStart = message;
+  audioManager.unlock();
+  startRace({
+    trackId,
+    rivalCount: 0,
+    laps: 3,
+    networked: true,
+    networkSession: multiplayerClient,
+    networkStartAt: message.startAt,
+    networkServerNow: message.serverNow,
+    networkPlayers: message.players,
+    networkBots: message.bots
+  });
+});
+
 uiContainer.addEventListener('change', (event) => {
   const { id, value, checked } = event.target;
-  if (id === 'storeCategory') {
+  if (event.target.matches('input[name="menu-mode"]')) {
+    try {
+      globalThis.localStorage?.setItem(MENU_SETTINGS_KEY, JSON.stringify({
+        ...readMenuSettings(), mode: event.target.value
+      }));
+    } catch (error) {
+      console.warn('No se pudo guardar el modo seleccionado.', error);
+    }
+    return;
+  }
+  const quickRaceScreen = event.target.closest('.quick-race-screen');
+  const quickRaceScrollTop = quickRaceScreen?.scrollTop;
+  const pageScrollX = window.scrollX;
+  const pageScrollY = window.scrollY;
+  if (id === 'multiplayerAvatar') {
+    selectedMultiplayerAvatar = value;
+    renderAvatarPreview(
+      document.getElementById('multiplayerAvatarPreview'),
+      selectedMultiplayerAvatar
+    );
+    const name = document.getElementById('multiplayerName')?.value.trim() ||
+      getMultiplayerProfile().name;
+    saveMultiplayerProfile({ name, avatar: selectedMultiplayerAvatar });
+  } else if (id === 'multiplayerAvatarFile') {
+    const fileInput = event.target;
+    if (!fileInput.files?.length) return;
+    optimizeMultiplayerAvatar(fileInput.files?.[0])
+      .then((avatar) => {
+        selectedMultiplayerAvatar = avatar;
+        renderAvatarPreview(
+          document.getElementById('multiplayerAvatarPreview'),
+          avatar
+        );
+        const name = document.getElementById('multiplayerName')?.value.trim() ||
+          getMultiplayerProfile().name;
+        saveMultiplayerProfile({ name, avatar });
+        setMultiplayerMessage('Foto de perfil actualizada.', true);
+      })
+      .catch((error) => {
+        setMultiplayerMessage(error.message || 'No se pudo procesar la foto.');
+      })
+      .finally(() => {
+        fileInput.value = '';
+      });
+  } else if (id === 'storeCategory') {
     renderStore();
   } else if (id === 'raceVehicle') {
     updatePlayerProfile({ vehicleId: value });
@@ -1191,22 +1981,54 @@ uiContainer.addEventListener('change', (event) => {
     keyLight.castShadow = profile.shadows;
     document.getElementById('graphicsQualityDescription').textContent =
       `${profile.label}: resolución, sombras, distancia de dibujado y decoración ajustadas.`;
-  } else if (id === 'masterVolume' || id === 'musicVolume' || id === 'effectsVolume') {
+  } else if (['masterVolume', 'musicVolume', 'effectsVolume', 'engineVolume', 'environmentVolume', 'drivingMasterVolume', 'drivingEffectsVolume', 'drivingEngineVolume', 'drivingEnvironmentVolume'].includes(id)) {
     audioManager.applySettings({
-      master: Number(document.getElementById('masterVolume')?.value ?? audioManager.settings.master),
+      master: Number(document.getElementById('masterVolume')?.value ?? document.getElementById('drivingMasterVolume')?.value ?? audioManager.settings.master),
       music: Number(document.getElementById('musicVolume')?.value ?? audioManager.settings.music),
       effects: Number(document.getElementById('effectsVolume')?.value ?? audioManager.settings.effects),
-      muted: document.getElementById('muteAudio')?.checked ?? audioManager.settings.muted
+      engine: Number(document.getElementById('engineVolume')?.value ?? document.getElementById('drivingEngineVolume')?.value ?? audioManager.settings.engine),
+      environment: Number(document.getElementById('environmentVolume')?.value ?? document.getElementById('drivingEnvironmentVolume')?.value ?? audioManager.settings.environment),
+      muted: document.getElementById('muteAudio')?.checked ?? document.getElementById('drivingMuteAudio')?.checked ?? audioManager.settings.muted
     });
-  } else if (id === 'muteAudio') {
+    if (!audioManager.settings.muted && urbanPractice?.session?.status === 'driving' && selectedGeographicRouteId) audioManager.setUrbanAmbience(selectedGeographicRouteId, true);
+  } else if (id === 'muteAudio' || id === 'drivingMuteAudio') {
     audioManager.applySettings({
       muted: checked,
-      master: Number(document.getElementById('masterVolume')?.value ?? audioManager.settings.master),
+      master: Number(document.getElementById('masterVolume')?.value ?? document.getElementById('drivingMasterVolume')?.value ?? audioManager.settings.master),
       music: Number(document.getElementById('musicVolume')?.value ?? audioManager.settings.music),
-      effects: Number(document.getElementById('effectsVolume')?.value ?? audioManager.settings.effects)
+      effects: Number(document.getElementById('effectsVolume')?.value ?? audioManager.settings.effects),
+      engine: Number(document.getElementById('engineVolume')?.value ?? document.getElementById('drivingEngineVolume')?.value ?? audioManager.settings.engine),
+      environment: Number(document.getElementById('environmentVolume')?.value ?? document.getElementById('drivingEnvironmentVolume')?.value ?? audioManager.settings.environment)
     });
+    if (!checked) {
+      audioManager.startMusic(
+        audioManager.musicMode ?? (activeRace ? 'race' : 'menu')
+      );
+      if (urbanPractice?.session?.status === 'driving' && selectedGeographicRouteId) audioManager.setUrbanAmbience(selectedGeographicRouteId, true);
+    }
+  } else if (id === 'shuffleMusic') {
+    audioManager.applySettings({ shuffle: checked });
+    if (audioManager.musicMode) {
+      audioManager.startMusic(audioManager.musicMode);
+    }
+  } else if (id === 'roomTrack' || id === 'roomBots') {
+    if (multiplayerClient.room?.hostId !== multiplayerClient.playerId) return;
+    multiplayerClient.updateRoom({
+      trackId: document.getElementById('roomTrack').value,
+      addBots: document.getElementById('roomBots').checked
+    }).catch((error) => setMultiplayerMessage(error.message));
   }
   if (id.startsWith('race')) updateRaceConfigurationSummary();
+  if (quickRaceScreen) {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (quickRaceScreen.isConnected) {
+          quickRaceScreen.scrollTop = quickRaceScrollTop;
+        }
+        window.scrollTo(pageScrollX, pageScrollY);
+      });
+    });
+  }
 });
 
 function grantMilestoneExperience(rewardId, kind, description) {
@@ -1351,8 +2173,8 @@ function startChampionshipRace() {
   });
 }
 
-function startRace(overrides = {}) {
-  if (activeRace) return;
+async function startRace(overrides = {}) {
+  if (activeRace || raceStartPending) return;
 
   const trackId = overrides.trackId ??
     document.getElementById('raceTrack')?.value ?? 'neon-city';
@@ -1378,8 +2200,8 @@ function startRace(overrides = {}) {
     vehicleId,
     selectedTrack: trackId
   });
-  const simulationConfig = {
-    mode: overrides.mode ??
+  const simulationConfig = overrides.simulationConfig ?? {
+    mode: overrides.networked ? 'local' : overrides.mode ??
       document.getElementById('raceSimulationMode')?.value ?? 'local',
     threads: Number(
       document.getElementById('raceSimulationThreads')?.value ?? 4
@@ -1395,73 +2217,140 @@ function startRace(overrides = {}) {
     quality: playerProfile.quality,
     customization: playerProfile.customization,
     upgrades: playerWallet.upgrades,
-    championship: overrides.championship ?? null
+    championship: overrides.championship ?? null,
+    networked: Boolean(overrides.networked),
+    networkSession: overrides.networkSession ?? null,
+    networkStartAt: overrides.networkStartAt ?? null,
+    networkServerNow: overrides.networkServerNow ?? null,
+    networkPlayers: overrides.networkPlayers ?? [],
+    networkBots: overrides.networkBots ?? []
   };
 
+  raceStartPending = true;
   sceneContainer.style.display = 'none';
   raceContainer.style.display = 'block';
 
   showScreen('race');
-  audioManager.unlock();
 
-  activeRace = new Race(
-    raceContainer,
-    simulationConfig,
-    setBackendStatus,
-    (raceResult) => {
-      let reward = processRaceReward(playerWallet, raceResult);
-      if (reward.ok && !reward.duplicate) {
-        if (saveNeonWallet(reward.wallet)) {
-          playerWallet = reward.wallet;
-        } else {
-          reward = {
-            ...reward,
-            ok: false,
-            error: 'No se pudo guardar la recompensa en este navegador.'
-          };
+  const raceBounds = raceContainer.getBoundingClientRect();
+  if (
+    currentScreen !== 'race' ||
+    !raceContainer.isConnected ||
+    raceBounds.width <= 0 ||
+    raceBounds.height <= 0
+  ) {
+    raceStartPending = false;
+    if (currentScreen === 'race') {
+      showRaceStartError(
+        'El área del circuito no está disponible. Vuelve a intentarlo.'
+      );
+    }
+    return;
+  }
+
+  audioManager.unlock();
+  audioManager.startMusic('race');
+
+  try {
+    const { Race } = await import('./game/Race.js');
+    if (currentScreen !== 'race' || !raceContainer.isConnected) {
+      raceStartPending = false;
+      return;
+    }
+    activeRace = new Race(
+      raceContainer,
+      simulationConfig,
+      setBackendStatus,
+      (raceResult) => {
+        let reward = processRaceReward(playerWallet, raceResult);
+        if (reward.ok && !reward.duplicate) {
+          if (saveNeonWallet(reward.wallet)) {
+            playerWallet = reward.wallet;
+          } else {
+            reward = {
+              ...reward,
+              ok: false,
+              error: 'No se pudo guardar la recompensa en este navegador.'
+            };
+          }
         }
-      }
-      let championship = null;
-      if (raceResult.championship) {
-        progression.wallet = playerWallet;
-        const recorded = progression.recordCupRace({
-          raceId: raceResult.raceId,
-          trackId: raceResult.trackId,
-          championshipId: raceResult.championship.id,
-          completed: true,
-          elapsedTime: raceResult.elapsedTime,
-          participants: raceResult.participants
-        });
-        if (!recorded.accepted && !recorded.duplicate) {
-          console.error('Unable to record the completed championship race.');
+        let championship = null;
+        if (raceResult.championship) {
+          progression.wallet = playerWallet;
+          const recorded = progression.recordCupRace({
+            raceId: raceResult.raceId,
+            trackId: raceResult.trackId,
+            championshipId: raceResult.championship.id,
+            completed: true,
+            elapsedTime: raceResult.elapsedTime,
+            participants: raceResult.participants
+          });
+          if (!recorded.accepted && !recorded.duplicate) {
+            console.error('Unable to record the completed championship race.');
+          }
+          championship = recorded.championship;
+          playerWallet = progression.wallet;
+          awardChampionshipExperience(championship);
         }
-        championship = recorded.championship;
-        playerWallet = progression.wallet;
-        awardChampionshipExperience(championship);
-      }
-      return { ...reward, championship };
-    },
-    handleGameEvent,
-    audioManager
-  );
+        return { ...reward, championship };
+      },
+      handleGameEvent,
+      audioManager
+    );
+  } catch (error) {
+    console.error('Unable to initialize the Three.js race scene.', error);
+    showRaceStartError(
+      'No se pudo iniciar el circuito. Revisa el soporte WebGL e inténtalo de nuevo.'
+    );
+    return;
+  }
+
+  raceStartPending = false;
+}
+
+function showRaceStartError(messageText) {
+  raceStartPending = false;
+  audioManager.stopMusic();
+  raceContainer.style.display = 'none';
+  sceneContainer.style.display = 'block';
+  showScreen('quickRace');
+
+  const message = document.createElement('p');
+  message.className = 'race-start-error';
+  message.setAttribute('role', 'alert');
+  message.textContent = messageText;
+  uiContainer.querySelector('.quick-race-panel')?.prepend(message);
 }
 
 function exitRace() {
   const returnToChampionship = Boolean(
     activeRace?.simulationConfig.championship
   );
-  if (activeRace) {
-    activeRace.destroy();
-    activeRace = null;
-  }
-  audioManager.stopEngine();
-  audioManager.stopMusic();
-  audioManager.startMusic('menu');
+  const raceToDestroy = activeRace;
+  activeRace = null;
+  raceStartPending = false;
 
   raceContainer.style.display = 'none';
   sceneContainer.style.display = 'block';
 
-  showScreen(returnToChampionship ? 'championship' : 'home');
+  if (raceToDestroy?.isOnline) {
+    try {
+      multiplayerClient.leaveRoom();
+    } catch (error) {
+      console.error('Unable to leave the multiplayer room cleanly.', error);
+    }
+  }
+  try {
+    raceToDestroy?.destroy();
+  } catch (error) {
+    console.error('Unable to fully clean up the race scene.', error);
+  } finally {
+    onlineRaceStart = null;
+    audioManager.stopEngine();
+    audioManager.stopMusic();
+    audioManager.startMusic('menu');
+    showScreen(returnToChampionship ? 'championship' : 'arcadeHome');
+  }
 }
 
 uiContainer.addEventListener('submit', (event) => {
@@ -1479,8 +2368,145 @@ uiContainer.addEventListener('submit', (event) => {
     'Alias guardado.';
 });
 
+uiContainer.addEventListener('input', (event) => {
+  if (event.target.matches('[id^="menu-"][type="range"]')) {
+    const setting = ({
+      'menu-volume': 'master',
+      'menu-music': 'music',
+      'menu-effects': 'effects',
+      'menu-engine': 'engine',
+      'menu-environment': 'environment'
+    })[event.target.id];
+    const output = uiContainer.querySelector(`[data-menu-volume-output="${setting}"]`);
+    if (output) {
+      output.value = `${event.target.value}%`;
+      output.textContent = output.value;
+    }
+    return;
+  }
+  if (event.target.id !== 'joinRoomCode') return;
+  const normalized = event.target.value
+    .replace(/[^a-z0-9]/gi, '')
+    .slice(0, 5)
+    .toUpperCase();
+  if (event.target.value !== normalized) event.target.value = normalized;
+});
+
+uiContainer.addEventListener('keydown', (event) => {
+  if (event.target.id !== 'joinRoomCode' || event.key !== 'Enter') return;
+  event.preventDefault();
+  document.getElementById('joinRoom')?.click();
+});
+
 uiContainer.addEventListener('click', (event) => {
-  audioManager.unlock();
+  // The driving controller handles audio unlock itself so pause really suspends
+  // the shared context and the held horn cannot be restarted by the UI click cue.
+  const inUrbanDriving = Boolean(event.target.closest('[data-urban-root]'));
+  const exitButton = event.target.closest('#exitRace, #btn-volver');
+  if (exitButton) {
+    event.preventDefault();
+    event.stopPropagation();
+    exitRace();
+    return;
+  }
+
+  const startRaceButton = event.target.closest('#startRace');
+  if (startRaceButton) {
+    event.preventDefault();
+    event.stopPropagation();
+    void audioManager.unlock().then(() => audioManager.playUiSound('start'));
+    startRace();
+    return;
+  }
+
+  const clickedButton = event.target.closest('button, [role="button"], a[data-screen]');
+  if (clickedButton && !inUrbanDriving) {
+    const sound = [
+      'startRace',
+      'championshipAction',
+      'startOnlineRace'
+    ].includes(clickedButton.id) ? 'start' : 'click';
+    void audioManager.unlock().then(() => audioManager.playUiSound(sound));
+  }
+
+  if (event.target.closest('[data-menu-settings-open]')) {
+    syncMenuSettingsDialog();
+    uiContainer.querySelector('[data-menu-dialog]')?.showModal();
+    return;
+  }
+
+  if (event.target.closest('[data-menu-settings-cancel]')) {
+    uiContainer.querySelector('[data-menu-dialog]')?.close();
+    return;
+  }
+
+  if (event.target.closest('[data-menu-settings-save]')) {
+    saveMenuSettings();
+    return;
+  }
+
+  if (event.target.closest('#createRoom')) {
+    try {
+      const profile = currentMultiplayerProfile();
+      setMultiplayerMessage('Conectando y creando sala…');
+      multiplayerClient.createRoom({
+        ...profile,
+        trackId: document.getElementById('newRoomTrack').value,
+        addBots: document.getElementById('newRoomBots').checked
+      }).then(() => setMultiplayerMessage('Sala creada. Comparte el código con tus amigos.', true))
+        .catch((error) => setMultiplayerMessage(error.message));
+    } catch (error) {
+      setMultiplayerMessage(error.message);
+    }
+    return;
+  }
+
+  if (event.target.closest('#joinRoom')) {
+    try {
+      const profile = currentMultiplayerProfile();
+      const code = document.getElementById('joinRoomCode').value;
+      if (!/^[a-z0-9]{5}$/i.test(code)) {
+        throw new Error('El código de sala debe tener 5 caracteres alfanuméricos.');
+      }
+      setMultiplayerMessage('Conectando y buscando sala…');
+      multiplayerClient.joinRoom({ ...profile, code })
+        .then(() => setMultiplayerMessage('Te uniste a la sala.', true))
+        .catch((error) => setMultiplayerMessage(error.message));
+    } catch (error) {
+      setMultiplayerMessage(error.message);
+    }
+    return;
+  }
+
+  if (event.target.closest('#startOnlineRace')) {
+    multiplayerClient.startRace()
+      .then(() => setMultiplayerMessage('Sincronizando la salida…', true))
+      .catch((error) => setMultiplayerMessage(error.message));
+    return;
+  }
+
+  if (event.target.closest('#leaveRoom')) {
+    multiplayerClient.leaveRoom();
+    return;
+  }
+
+  if (event.target.closest('#copyRoomCode')) {
+    const code = multiplayerClient.room?.code;
+    if (!code) return;
+    navigator.clipboard.writeText(code)
+      .then(() => setMultiplayerMessage('Código copiado.', true))
+      .catch((error) => {
+        console.error('Unable to copy the multiplayer room code.', error);
+        setMultiplayerMessage('No se pudo copiar. Comparte el código manualmente.');
+      });
+    return;
+  }
+
+  const dialogTrigger = event.target.closest('[data-open-dialog]');
+  if (dialogTrigger) {
+    document.getElementById(dialogTrigger.dataset.openDialog)?.showModal();
+    return;
+  }
 
   const storeAction = event.target.closest('[data-shop-action]');
   if (storeAction) {
@@ -1516,21 +2542,55 @@ uiContainer.addEventListener('click', (event) => {
     return;
   }
 
-  const navigationButton = event.target.closest('[data-screen]');
+  // #ui-container also carries data-screen for styling; only actual controls navigate.
+  const schoolLessonButton = event.target.closest('[data-school-lesson]');
+  if (schoolLessonButton) {
+    const lesson = SCHOOL_LESSONS.find((item) => item.id === schoolLessonButton.dataset.schoolLesson);
+    if (!lesson) return;
+    pendingSchoolLaunch = { lessonId: lesson.id, mode: lesson.mode, integral: false };
+    showScreen('urbanPractice');
+    return;
+  }
+  if (event.target.closest('[data-school-integral], [data-school-repeat-integral]')) {
+    drivingSchoolProgress = loadDrivingSchoolProgress();
+    if (event.target.closest('[data-school-repeat-integral]') || !drivingSchoolProgress.integral?.active) {
+      drivingSchoolProgress.integral = { stageIndex: 0, results: [], active: true, completedAt: null };
+      saveDrivingSchoolProgress(drivingSchoolProgress);
+    }
+    const lesson = SCHOOL_LESSONS.find((item) => item.id === INTEGRAL_SEQUENCE[0]);
+    pendingSchoolLaunch = { lessonId: lesson.id, mode: lesson.mode, integral: true };
+    showScreen('urbanPractice');
+    return;
+  }
+  if (event.target.closest('[data-school-continue]')) {
+    const integral = drivingSchoolProgress.integral;
+    const nextLesson = SCHOOL_LESSONS.find((item) => item.id === INTEGRAL_SEQUENCE[integral && integral.stageIndex]);
+    if (!nextLesson) { showScreen('educationSchool'); return; }
+    pendingSchoolLaunch = { lessonId: nextLesson.id, mode: nextLesson.mode, integral: true };
+    showScreen('urbanPractice');
+    return;
+  }
+  const studyTopicButton = event.target.closest('[data-study-topic]');
+  if (studyTopicButton) {
+    pendingStudyChapterId = studyTopicButton.dataset.studyTopic;
+    showScreen('studyGuideEntry');
+    return;
+  }
+  const navigationButton = event.target.closest('button[data-screen], a[data-screen]');
 
   if (navigationButton) {
-    showScreen(navigationButton.dataset.screen);
+    const destination = navigationButton.dataset.screen;
+    if (destination === 'geographicPractice' && navigationButton.dataset.routeId) {
+      selectedGeographicRouteId = navigationButton.dataset.routeId;
+    }
+    if (destination === 'urbanPractice' && currentScreen !== 'urbanPractice') pendingSchoolLaunch = null;
+    showScreen(destination);
+    if (currentScreen !== 'urbanPractice') pendingSchoolLaunch = null;
     return;
   }
 
   if (event.target.closest('[data-back]')) {
     showScreen(previousScreen);
-    return;
-  }
-
-  if (event.target.closest('#startRace')) {
-    audioManager.unlock();
-    startRace();
     return;
   }
 
@@ -1548,15 +2608,12 @@ uiContainer.addEventListener('click', (event) => {
   }
 
   if (event.target.closest('#resetRace')) {
-    if (activeRace) {
+    if (activeRace && !activeRace.isOnline) {
       activeRace.reset();
     }
     return;
   }
 
-  if (event.target.closest('#exitRace')) {
-    exitRace();
-  }
 });
 
 migrateLegacyGarageOwnership();
@@ -1567,3 +2624,22 @@ backendPollState.delay = 3000;
 backendPollState.attempts = 0;
 checkBackendConnection();
 scheduleBackendHealthCheck();
+
+function sliceRoutePathAtDistance(points, offsetM) {
+  if (!Array.isArray(points) || points.length < 2 || offsetM <= 0) {
+    return (points ?? []).map(([x, z]) => ({ x, z }));
+  }
+  let remaining = offsetM;
+  for (let index = 0; index < points.length - 1; index += 1) {
+    const [ax, az] = points[index], [bx, bz] = points[index + 1];
+    const length = Math.hypot(bx - ax, bz - az);
+    if (length < 1e-6) continue;
+    if (remaining <= length) {
+      const t = remaining / length;
+      return [{ x: ax + (bx - ax) * t, z: az + (bz - az) * t },
+        ...points.slice(index + 1).map(([x, z]) => ({ x, z }))];
+    }
+    remaining -= length;
+  }
+  return points.slice(-2).map(([x, z]) => ({ x, z }));
+}

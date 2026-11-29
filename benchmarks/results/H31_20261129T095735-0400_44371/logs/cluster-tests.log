@@ -1,0 +1,20 @@
+Internal ctest changing into directory: /opt/neon-rush/build
+Test project /opt/neon-rush/build
+    Start 1: neon_rush_simulation_tests
+1/4 Test #1: neon_rush_simulation_tests .......   Passed    0.03 sec
+    Start 2: neon_rush_mpi_tests_1
+2/4 Test #2: neon_rush_mpi_tests_1 ............   Passed    0.36 sec
+    Start 3: neon_rush_mpi_tests_2
+3/4 Test #3: neon_rush_mpi_tests_2 ............   Passed    0.33 sec
+    Start 4: neon_rush_mpi_tests_3
+4/4 Test #4: neon_rush_mpi_tests_3 ............   Passed    0.34 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   1.07 sec
+[PASS] distributed movement parity
+[PASS] cross-partition collision
+[PASS] overlap and repeatability
+[PASS] empty ranks and empty simulation
+[PASS] stable IDs and insertion ordering
+5/5 MPI tests passed with 3 process(es)

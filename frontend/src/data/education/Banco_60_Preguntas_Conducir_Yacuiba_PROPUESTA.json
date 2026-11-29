@@ -1,0 +1,1274 @@
+{
+  "metadata": {
+    "total": 60,
+    "status": "PROPUESTA_NO_APROBADA",
+    "notice": "Preguntas redactadas a partir del manual de 14 páginas. Requieren cotejo editorial, fuente normativa aplicable y desduplicación contra el banco existente de 27 registros. No sobrescribir banco antiguo.",
+    "scoring": {
+      "questionsPerExam": 20,
+      "pointsPerCorrectAnswer": 5,
+      "passCorrect": 16
+    }
+  },
+  "questions": [
+    {
+      "id": "GUIA-2026-001",
+      "question": "¿Qué describe mejor el tránsito?",
+      "options": {
+        "A": "La interacción y desplazamiento de usuarios y vehículos por las vías",
+        "B": "Solo la circulación de automóviles",
+        "C": "Únicamente el traslado de mercancías",
+        "D": "Solo el movimiento de peatones"
+      },
+      "correctAnswer": "A",
+      "explanation": "El tránsito comprende a distintos usuarios, vehículos e infraestructura vial.",
+      "category": "Fundamentos",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 3,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-002",
+      "question": "¿Cuál de los siguientes es un usuario de la vía?",
+      "options": {
+        "A": "Un radiador",
+        "B": "Un peatón",
+        "C": "Una señal luminosa",
+        "D": "Un carril"
+      },
+      "correctAnswer": "B",
+      "explanation": "Los peatones participan del tránsito como usuarios de la vía.",
+      "category": "Fundamentos",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 3,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-003",
+      "question": "¿Qué es una vía en educación vial?",
+      "options": {
+        "A": "Una pieza del sistema de frenos",
+        "B": "Un dispositivo eléctrico",
+        "C": "Un espacio destinado a la circulación",
+        "D": "Solo el motor de un automóvil"
+      },
+      "correctAnswer": "C",
+      "explanation": "La vía comprende espacios destinados a circular, como calzada y aceras.",
+      "category": "Fundamentos",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 3,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-004",
+      "question": "¿Para qué sirve una señal de tránsito?",
+      "options": {
+        "A": "Para reemplazar los frenos",
+        "B": "Para indicar únicamente publicidad",
+        "C": "Para medir el combustible",
+        "D": "Para informar, advertir o regular la circulación"
+      },
+      "correctAnswer": "D",
+      "explanation": "Las señales cumplen funciones informativas, preventivas y reguladoras.",
+      "category": "Fundamentos",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 3,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-005",
+      "question": "¿Cuál de estos es un componente básico del tránsito?",
+      "options": {
+        "A": "El vehículo",
+        "B": "La falla mecánica",
+        "C": "El encandilamiento",
+        "D": "El cansancio"
+      },
+      "correctAnswer": "A",
+      "explanation": "El vehículo se reconoce como elemento básico, a diferencia de factores de riesgo.",
+      "category": "Fundamentos",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 3,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-006",
+      "question": "¿Qué responsabilidad básica tiene un pasajero?",
+      "options": {
+        "A": "Ignorar el cinturón",
+        "B": "Evitar distracciones al conductor y utilizar la seguridad disponible",
+        "C": "Dar órdenes al tránsito",
+        "D": "Cambiar de carril desde el asiento"
+      },
+      "correctAnswer": "B",
+      "explanation": "Los pasajeros contribuyen a la seguridad al no distraer al conductor.",
+      "category": "Fundamentos",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 3,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-007",
+      "question": "¿Cuál es la idea central del manejo defensivo?",
+      "options": {
+        "A": "Confiar en que nadie cometerá errores",
+        "B": "Usar la bocina continuamente",
+        "C": "Anticipar riesgos y conducir con prudencia",
+        "D": "Acelerar para evitar que otros pasen"
+      },
+      "correctAnswer": "C",
+      "explanation": "El manejo defensivo consiste en anticiparse a peligros y evitar excesos de confianza.",
+      "category": "Manejo defensivo",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 3,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-008",
+      "question": "¿Qué debe hacer una persona que siente sueño intenso al volante?",
+      "options": {
+        "A": "Abrir la ventana y seguir sin parar",
+        "B": "Aumentar la velocidad para llegar antes",
+        "C": "Conducir con música fuerte como única medida",
+        "D": "Detenerse en un lugar seguro y descansar"
+      },
+      "correctAnswer": "D",
+      "explanation": "La somnolencia requiere descanso; los estímulos momentáneos no la solucionan.",
+      "category": "Manejo defensivo",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 4,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-009",
+      "question": "¿Cuándo es adecuado cambiar a un conductor de relevo?",
+      "options": {
+        "A": "Cuando esté descansado y habilitado para conducir",
+        "B": "Cuando esté tan cansado como el primero",
+        "C": "Cuando no conozca los controles",
+        "D": "Aunque no tenga autorización para conducir"
+      },
+      "correctAnswer": "A",
+      "explanation": "El relevo solo es una medida segura si la otra persona está en condiciones de conducir.",
+      "category": "Manejo defensivo",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 4,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-010",
+      "question": "¿Qué aumenta el riesgo de perder el control del vehículo?",
+      "options": {
+        "A": "Reducir la velocidad ante peligros",
+        "B": "Conducir con fatiga o distracción",
+        "C": "Revisar los espejos",
+        "D": "Mantener una distancia prudente"
+      },
+      "correctAnswer": "B",
+      "explanation": "Fatiga y distracción reducen la atención necesaria para conducir.",
+      "category": "Manejo defensivo",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 3,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-011",
+      "question": "¿Cómo debe adaptarse la conducción con baja visibilidad?",
+      "options": {
+        "A": "Apagando las luces siempre",
+        "B": "Conduciendo más cerca del vehículo anterior",
+        "C": "Reduciendo la velocidad y aumentando la precaución",
+        "D": "Acelerando para salir de la zona"
+      },
+      "correctAnswer": "C",
+      "explanation": "La visibilidad limitada exige adaptar velocidad y distancia.",
+      "category": "Manejo defensivo",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 3,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-012",
+      "question": "¿Por qué no debe asumirse que todos los conductores actuarán correctamente?",
+      "options": {
+        "A": "Porque las señales no sirven",
+        "B": "Porque la vía siempre está vacía",
+        "C": "Porque el vehículo propio tiene prioridad universal",
+        "D": "Porque pueden cometer errores y es necesario preverlos"
+      },
+      "correctAnswer": "D",
+      "explanation": "La conducción defensiva prevé errores ajenos.",
+      "category": "Manejo defensivo",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 3,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-013",
+      "question": "¿Cuándo corresponde evitar el uso de luz alta?",
+      "options": {
+        "A": "Cuando pueda encandilar a otros usuarios",
+        "B": "En toda carretera sin excepción",
+        "C": "Solo cuando el vehículo está apagado",
+        "D": "Únicamente al estacionar"
+      },
+      "correctAnswer": "A",
+      "explanation": "La luz alta debe cambiarse a baja cuando pueda deslumbrar a otros.",
+      "category": "Manejo defensivo",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 4,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-014",
+      "question": "¿Qué es el encandilamiento?",
+      "options": {
+        "A": "Un sistema de transmisión",
+        "B": "Una reducción temporal de la visibilidad por luz intensa",
+        "C": "Una falla del radiador",
+        "D": "Una señal preventiva"
+      },
+      "correctAnswer": "B",
+      "explanation": "La luz intensa dirigida a los ojos puede impedir ver adecuadamente.",
+      "category": "Manejo defensivo",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 4,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-015",
+      "question": "¿Cuál es la primera finalidad de encender una direccional?",
+      "options": {
+        "A": "Indicar que se tiene prioridad absoluta",
+        "B": "Reemplazar la revisión de espejos",
+        "C": "Comunicar con anticipación una maniobra",
+        "D": "Pedir paso obligatorio a los demás"
+      },
+      "correctAnswer": "C",
+      "explanation": "Las direccionales informan intenciones, pero no conceden prioridad por sí solas.",
+      "category": "Maniobras",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 4,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-016",
+      "question": "¿Qué debe hacerse antes de girar?",
+      "options": {
+        "A": "Girar sin mirar si la direccional funciona",
+        "B": "Acelerar y girar inmediatamente",
+        "C": "Usar solo la bocina",
+        "D": "Revisar espejos y punto ciego, señalizar y comprobar seguridad"
+      },
+      "correctAnswer": "D",
+      "explanation": "Una maniobra segura requiere observar, avisar y ejecutarla solo si hay espacio.",
+      "category": "Maniobras",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 4,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-017",
+      "question": "¿Cómo debe usarse la bocina?",
+      "options": {
+        "A": "Como advertencia breve cuando sea necesaria para prevenir un peligro",
+        "B": "Para apurar al vehículo de adelante",
+        "C": "Para saludar continuamente",
+        "D": "Para sustituir las direccionales"
+      },
+      "correctAnswer": "A",
+      "explanation": "La bocina no debe usarse como expresión de enojo o saludo rutinario.",
+      "category": "Maniobras",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 4,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-018",
+      "question": "¿Qué debe verificarse antes de salir de un estacionamiento?",
+      "options": {
+        "A": "Solo la temperatura exterior",
+        "B": "Que haya vía libre y no se ponga en riesgo a peatones ni vehículos",
+        "C": "Solo el nivel de combustible",
+        "D": "Únicamente la radio"
+      },
+      "correctAnswer": "B",
+      "explanation": "Al incorporarse es necesario observar el tránsito y comunicar la maniobra.",
+      "category": "Maniobras",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 4,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-019",
+      "question": "¿Qué puede volver inseguro un cambio de carril?",
+      "options": {
+        "A": "Esperar un espacio suficiente",
+        "B": "Señalizar con anticipación",
+        "C": "Obligar a otro vehículo a frenar bruscamente",
+        "D": "Comprobar el punto ciego"
+      },
+      "correctAnswer": "C",
+      "explanation": "El cambio debe realizarse sin imponer maniobras bruscas a otros usuarios.",
+      "category": "Maniobras",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 5,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-020",
+      "question": "¿Por qué la marcha atrás requiere precaución especial?",
+      "options": {
+        "A": "Porque siempre tiene prioridad",
+        "B": "Porque elimina la necesidad de espejos",
+        "C": "Porque se puede realizar a cualquier velocidad",
+        "D": "Porque la visibilidad es limitada"
+      },
+      "correctAnswer": "D",
+      "explanation": "La reversa limita la visión y debe hacerse lentamente y con el entorno verificado.",
+      "category": "Maniobras",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 5,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-021",
+      "question": "¿Qué debe evitarse al estacionar?",
+      "options": {
+        "A": "Obstruir un paso peatonal",
+        "B": "Asegurar el vehículo",
+        "C": "Comprobar que no se desplace",
+        "D": "Usar el lugar autorizado"
+      },
+      "correctAnswer": "A",
+      "explanation": "El estacionamiento no debe bloquear espacios de circulación ni accesibilidad.",
+      "category": "Maniobras",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 4,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-022",
+      "question": "¿Cuál es una precaución antes de entrar a una rotonda?",
+      "options": {
+        "A": "Circular sin atender señales",
+        "B": "Reducir la velocidad y observar el flujo existente",
+        "C": "Entrar sin observar",
+        "D": "Acelerar para obligar a detenerse a otros"
+      },
+      "correctAnswer": "B",
+      "explanation": "El ingreso a una rotonda requiere observación, velocidad adecuada y respeto a señales.",
+      "category": "Circulación",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 5,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-023",
+      "question": "¿Qué debe hacerse al salir de una rotonda?",
+      "options": {
+        "A": "Cambiar carriles sin mirar",
+        "B": "Detenerse siempre en medio de la calzada",
+        "C": "Comunicar la maniobra y respetar el carril y las señales",
+        "D": "Cerrar los ojos para concentrarse"
+      },
+      "correctAnswer": "C",
+      "explanation": "La salida debe ser previsible y segura para los demás usuarios.",
+      "category": "Circulación",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 5,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-024",
+      "question": "¿Qué condición impide un adelantamiento seguro?",
+      "options": {
+        "A": "Tramo despejado con maniobra permitida",
+        "B": "Espacio suficiente para volver al carril",
+        "C": "Ausencia de obstáculos visibles",
+        "D": "Visibilidad insuficiente"
+      },
+      "correctAnswer": "D",
+      "explanation": "No se debe adelantar cuando no se dispone de visibilidad suficiente.",
+      "category": "Circulación",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 5,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-025",
+      "question": "¿Por qué no debe invadirse una berma para adelantar?",
+      "options": {
+        "A": "Porque puede poner en riesgo a otros usuarios y no es un carril de adelantamiento",
+        "B": "Porque mejora siempre la seguridad",
+        "C": "Porque todas las bermas son carriles adicionales",
+        "D": "Porque elimina los puntos ciegos"
+      },
+      "correctAnswer": "A",
+      "explanation": "Circular por el lado derecho no autoriza a usar la berma para adelantar.",
+      "category": "Circulación",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 5,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-026",
+      "question": "¿Qué debe hacerse ante un peatón que cruza por un paso señalizado?",
+      "options": {
+        "A": "Ignorarlo si no hay semáforo",
+        "B": "Reducir la velocidad y actuar respetando su seguridad y las reglas aplicables",
+        "C": "Acelerar para cruzar primero",
+        "D": "Tocar bocina y mantener velocidad"
+      },
+      "correctAnswer": "B",
+      "explanation": "La guía destaca el paso peatonal y la necesidad de evitar poner en peligro a sus usuarios.",
+      "category": "Circulación",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 7,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-027",
+      "question": "¿Cómo debe actuarse si una señal o agente ordena algo distinto a la expectativa habitual en una rotonda?",
+      "options": {
+        "A": "Mantener siempre la misma velocidad",
+        "B": "Detenerse en cualquier sitio sin observar",
+        "C": "Respetar la indicación aplicable de señal o agente",
+        "D": "Ignorar toda indicación"
+      },
+      "correctAnswer": "C",
+      "explanation": "La regulación concreta y las indicaciones de autoridad determinan la conducta.",
+      "category": "Circulación",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 5,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-028",
+      "question": "¿Cuál es una acción inicial prudente al presenciar un siniestro vial?",
+      "options": {
+        "A": "Entrar corriendo al tránsito sin protección",
+        "B": "Mover inmediatamente a todos los lesionados",
+        "C": "Abandonar siempre el lugar sin avisar",
+        "D": "Evitar un segundo accidente y pedir ayuda de emergencia"
+      },
+      "correctAnswer": "D",
+      "explanation": "Primero se protege la seguridad y se solicita apoyo especializado.",
+      "category": "Emergencias",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 5,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-029",
+      "question": "¿Qué información es útil comunicar a emergencias?",
+      "options": {
+        "A": "Ubicación, personas afectadas y riesgos presentes",
+        "B": "Únicamente el color del automóvil",
+        "C": "Solo la marca del teléfono",
+        "D": "Opiniones sobre la culpa sin datos"
+      },
+      "correctAnswer": "A",
+      "explanation": "La información clara permite movilizar ayuda adecuada.",
+      "category": "Emergencias",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 5,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-030",
+      "question": "¿Por qué no debe moverse a una persona lesionada sin necesidad?",
+      "options": {
+        "A": "Porque nunca debe llamarse a emergencias",
+        "B": "Porque podría agravarse una lesión",
+        "C": "Porque los vehículos deben continuar circulando",
+        "D": "Porque todas las lesiones son iguales"
+      },
+      "correctAnswer": "B",
+      "explanation": "Mover lesionados sin formación o peligro inmediato puede agravar lesiones.",
+      "category": "Emergencias",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 5,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-031",
+      "question": "¿Qué debe evitarse con el casco de un motociclista lesionado?",
+      "options": {
+        "A": "Avisar a emergencias",
+        "B": "Observar riesgos del tránsito",
+        "C": "Retirarlo innecesariamente sin personal capacitado",
+        "D": "Proteger la zona"
+      },
+      "correctAnswer": "C",
+      "explanation": "Retirar el casco puede ser peligroso sin entrenamiento y necesidad clínica.",
+      "category": "Emergencias",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 5,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-032",
+      "question": "¿Qué significa actuar como testigo responsable de un accidente?",
+      "options": {
+        "A": "Realizar maniobras médicas desconocidas",
+        "B": "Obstruir el paso de ambulancias",
+        "C": "Publicar datos personales de lesionados",
+        "D": "Pedir ayuda y colaborar sin ponerse en peligro"
+      },
+      "correctAnswer": "D",
+      "explanation": "Colaborar no implica exponerse ni sustituir al personal de emergencia.",
+      "category": "Emergencias",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 5,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-033",
+      "question": "¿Qué caracteriza una conducta culposa en sentido educativo?",
+      "options": {
+        "A": "Daño asociado a imprudencia o negligencia sin intención de causarlo",
+        "B": "Intención deliberada de causar daño",
+        "C": "Cualquier incidente sin investigación",
+        "D": "Una maniobra siempre permitida"
+      },
+      "correctAnswer": "A",
+      "explanation": "El manual contrasta conductas dolosas, culposas y fortuitas; la calificación jurídica compete a la autoridad.",
+      "category": "Emergencias",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 5,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-034",
+      "question": "¿Cuál es la diferencia entre reacción y frenado?",
+      "options": {
+        "A": "La reacción comienza después de estacionar",
+        "B": "La reacción ocurre antes de comenzar a frenar; el frenado va desde aplicar el freno hasta detenerse",
+        "C": "Ambas etapas son exactamente lo mismo",
+        "D": "El frenado ocurre antes de percibir el peligro"
+      },
+      "correctAnswer": "B",
+      "explanation": "La distancia total de detención suma recorrido durante reacción y frenado.",
+      "category": "Velocidad",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 6,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-035",
+      "question": "¿Qué ocurre normalmente con la distancia de detención al aumentar la velocidad?",
+      "options": {
+        "A": "No cambia",
+        "B": "Se vuelve cero",
+        "C": "Aumenta",
+        "D": "Siempre disminuye"
+      },
+      "correctAnswer": "C",
+      "explanation": "A mayor velocidad se recorre más distancia antes de detenerse.",
+      "category": "Velocidad",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 6,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-036",
+      "question": "¿Qué puede alargar la distancia de frenado?",
+      "options": {
+        "A": "Neumáticos en buen estado y conducción prudente",
+        "B": "Frenos revisados correctamente",
+        "C": "Reducir la velocidad antes del peligro",
+        "D": "Pavimento mojado y neumáticos deteriorados"
+      },
+      "correctAnswer": "D",
+      "explanation": "El agarre del pavimento y la condición del vehículo afectan la distancia.",
+      "category": "Velocidad",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 6,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-037",
+      "question": "¿Circular por debajo de un máximo señalizado garantiza seguridad en toda situación?",
+      "options": {
+        "A": "No; puede ser necesario ir más despacio por las condiciones",
+        "B": "Sí, siempre",
+        "C": "Sí, incluso sin visibilidad",
+        "D": "Sí, aunque haya peatones en la vía"
+      },
+      "correctAnswer": "A",
+      "explanation": "La velocidad debe adaptarse a la situación, no solo al límite máximo.",
+      "category": "Velocidad",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 6,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-038",
+      "question": "¿Por qué es peligroso el exceso de velocidad?",
+      "options": {
+        "A": "Hace innecesarias las señales",
+        "B": "Reduce el tiempo de reacción disponible y agrava riesgos",
+        "C": "Elimina los puntos ciegos",
+        "D": "Mejora siempre la distancia de frenado"
+      },
+      "correctAnswer": "B",
+      "explanation": "Una velocidad inadecuada agrava la posibilidad y consecuencias de un siniestro.",
+      "category": "Velocidad",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 6,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-039",
+      "question": "¿Cuál de los siguientes es un factor de riesgo vial?",
+      "options": {
+        "A": "Usar el cinturón",
+        "B": "Descansar cuando hay sueño",
+        "C": "Conducir después de consumir alcohol",
+        "D": "Revisar neumáticos"
+      },
+      "correctAnswer": "C",
+      "explanation": "El alcohol deteriora juicio, atención, coordinación y tiempo de reacción.",
+      "category": "Seguridad",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 6,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-040",
+      "question": "¿Qué decisión es segura si una persona ha consumido alcohol?",
+      "options": {
+        "A": "Conducir lentamente para compensar",
+        "B": "Tomar café y conducir",
+        "C": "Abrir la ventana y conducir",
+        "D": "No conducir y utilizar transporte alternativo"
+      },
+      "correctAnswer": "D",
+      "explanation": "No hay técnica fiable para compensar el efecto del alcohol al volante.",
+      "category": "Seguridad",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 6,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-041",
+      "question": "¿Qué riesgo tiene utilizar el teléfono mientras se conduce?",
+      "options": {
+        "A": "Distrae la atención del tránsito",
+        "B": "Mejora siempre el control",
+        "C": "Sustituye los espejos",
+        "D": "Reduce automáticamente el frenado"
+      },
+      "correctAnswer": "A",
+      "explanation": "El teléfono es una fuente de distracción que afecta la conducción.",
+      "category": "Seguridad",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 6,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-042",
+      "question": "¿Qué debe hacer un conductor ante condiciones de lluvia intensa?",
+      "options": {
+        "A": "Aproximarse más al vehículo delantero",
+        "B": "Adaptar velocidad y distancia de seguridad",
+        "C": "Mantener velocidad sin observar",
+        "D": "Adelantar siempre"
+      },
+      "correctAnswer": "B",
+      "explanation": "Las condiciones meteorológicas modifican visibilidad y agarre.",
+      "category": "Seguridad",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 6,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-043",
+      "question": "¿Por qué conviene revisar un vehículo antes de viajar?",
+      "options": {
+        "A": "Para no utilizar el cinturón",
+        "B": "Para poder conducir con sueño",
+        "C": "Para detectar problemas que puedan afectar la seguridad",
+        "D": "Para evitar mirar señales"
+      },
+      "correctAnswer": "C",
+      "explanation": "El mantenimiento evita que fallas conocidas se conviertan en riesgos.",
+      "category": "Seguridad",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 6,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-044",
+      "question": "¿Qué función tiene una señal preventiva?",
+      "options": {
+        "A": "Mostrar siempre el precio del combustible",
+        "B": "Indicar únicamente destinos lejanos",
+        "C": "Eliminar las normas de circulación",
+        "D": "Advertir una condición o peligro próximo"
+      },
+      "correctAnswer": "D",
+      "explanation": "Las señales preventivas alertan sobre riesgos próximos.",
+      "category": "Señalización",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 7,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-045",
+      "question": "¿Qué comunica una señal reglamentaria?",
+      "options": {
+        "A": "Una obligación, prohibición o restricción",
+        "B": "Solo lugares turísticos",
+        "C": "Solo el clima previsto",
+        "D": "La marca del vehículo"
+      },
+      "correctAnswer": "A",
+      "explanation": "La función de las señales reglamentarias es regular la circulación.",
+      "category": "Señalización",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 7,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-046",
+      "question": "¿Qué comunica una señal informativa?",
+      "options": {
+        "A": "Una orden de acelerar",
+        "B": "Orientación sobre destinos, servicios o lugares",
+        "C": "Una falla del alternador",
+        "D": "Una sanción automática"
+      },
+      "correctAnswer": "B",
+      "explanation": "Las informativas orientan sobre servicios y destinos.",
+      "category": "Señalización",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 7,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-047",
+      "question": "¿Qué caracteriza una señal vertical?",
+      "options": {
+        "A": "Es una pieza del motor",
+        "B": "Es una acción de frenado",
+        "C": "Está colocada en soporte y muestra símbolos o leyendas a usuarios de la vía",
+        "D": "Es una marca pintada únicamente en el pavimento"
+      },
+      "correctAnswer": "C",
+      "explanation": "Las señales verticales se presentan en placas visibles sostenidas por soportes.",
+      "category": "Señalización",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 7,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-048",
+      "question": "¿Qué es la señalización horizontal?",
+      "options": {
+        "A": "Solo luces de emergencia",
+        "B": "Placas en postes únicamente",
+        "C": "Gestos de un pasajero",
+        "D": "Marcas aplicadas sobre la calzada"
+      },
+      "correctAnswer": "D",
+      "explanation": "Comprende líneas, flechas y símbolos pintados en la vía.",
+      "category": "Señalización",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 7,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-049",
+      "question": "¿Para qué sirve el paso de cebra?",
+      "options": {
+        "A": "Para identificar un espacio destinado al cruce peatonal",
+        "B": "Para estacionar motocicletas",
+        "C": "Para medir presión de llantas",
+        "D": "Para indicar el fin de una carretera"
+      },
+      "correctAnswer": "A",
+      "explanation": "Las franjas del paso peatonal hacen visible el lugar de cruce.",
+      "category": "Señalización",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 7,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-050",
+      "question": "¿Qué indica una luz roja de semáforo vehicular?",
+      "options": {
+        "A": "Ignorar a los peatones",
+        "B": "Detenerse en el lugar correspondiente",
+        "C": "Acelerar",
+        "D": "Cambiar de carril sin mirar"
+      },
+      "correctAnswer": "B",
+      "explanation": "La luz roja indica detención conforme a la regulación del cruce.",
+      "category": "Señalización",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 8,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-051",
+      "question": "¿Qué actitud corresponde ante la luz amarilla de un semáforo?",
+      "options": {
+        "A": "Detenerse atravesado en la intersección sin valorar seguridad",
+        "B": "Ignorar la luz",
+        "C": "Prepararse para detenerse con seguridad y no acelerar para ganarle al rojo",
+        "D": "Acelerar siempre"
+      },
+      "correctAnswer": "C",
+      "explanation": "La amarilla advierte el cambio y requiere una reacción prudente.",
+      "category": "Señalización",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 8,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-052",
+      "question": "¿La luz verde autoriza bloquear una intersección congestionada?",
+      "options": {
+        "A": "Sí, aunque no haya espacio",
+        "B": "Sí, sin mirar a otros usuarios",
+        "C": "Sí, incluso contra indicaciones del agente",
+        "D": "No; se debe comprobar que puede avanzarse sin bloquearla"
+      },
+      "correctAnswer": "D",
+      "explanation": "La luz verde no autoriza ingresar si no es posible despejar el cruce.",
+      "category": "Señalización",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 8,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-053",
+      "question": "¿Qué precaución se requiere ante una línea longitudinal continua?",
+      "options": {
+        "A": "Respetar la restricción de cruce o adelantamiento aplicable",
+        "B": "Cruzarla siempre sin mirar",
+        "C": "Usarla como carril de emergencia",
+        "D": "Considerarla decoración sin significado"
+      },
+      "correctAnswer": "A",
+      "explanation": "La marca continua puede restringir cruces y adelantamientos según el contexto.",
+      "category": "Señalización",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 7,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-054",
+      "question": "¿Qué pieza pertenece al sistema de refrigeración del motor?",
+      "options": {
+        "A": "La bocina",
+        "B": "El radiador",
+        "C": "El embrague",
+        "D": "El espejo retrovisor"
+      },
+      "correctAnswer": "B",
+      "explanation": "El radiador disipa calor del circuito de refrigeración.",
+      "category": "Mecánica",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 8,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-055",
+      "question": "¿Qué debe evitarse con el motor muy caliente?",
+      "options": {
+        "A": "Esperar a que se enfríe",
+        "B": "Solicitar asistencia",
+        "C": "Abrir la tapa presurizada del radiador",
+        "D": "Detener el vehículo en un lugar seguro"
+      },
+      "correctAnswer": "C",
+      "explanation": "El refrigerante caliente a presión puede causar quemaduras.",
+      "category": "Mecánica",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 8,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-056",
+      "question": "¿Qué fluido utiliza una dirección hidráulica?",
+      "options": {
+        "A": "Agua como sustituto universal",
+        "B": "Cualquier combustible",
+        "C": "Líquido de frenos en todas las direcciones",
+        "D": "El especificado por el fabricante para ese sistema"
+      },
+      "correctAnswer": "D",
+      "explanation": "La dirección hidráulica requiere fluido apropiado; la eléctrica no necesariamente utiliza ese líquido.",
+      "category": "Mecánica",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 8,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-057",
+      "question": "¿Cuál es una función de la suspensión?",
+      "options": {
+        "A": "Ayudar a mantener el contacto de las ruedas con el pavimento",
+        "B": "Encender las luces direccionales",
+        "C": "Almacenar combustible",
+        "D": "Emitir bocinazos"
+      },
+      "correctAnswer": "A",
+      "explanation": "La suspensión mejora estabilidad y contacto con el suelo.",
+      "category": "Mecánica",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 8,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-058",
+      "question": "¿Qué componentes forman parte de una suspensión típica?",
+      "options": {
+        "A": "Pedal de bocina y espejos",
+        "B": "Amortiguadores y resortes",
+        "C": "Radiador y termostato solamente",
+        "D": "Batería y faros únicamente"
+      },
+      "correctAnswer": "B",
+      "explanation": "El manual identifica amortiguadores, resortes y elementos de unión.",
+      "category": "Mecánica",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 8,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-059",
+      "question": "¿Qué revisión es apropiada para los neumáticos?",
+      "options": {
+        "A": "Únicamente la radio",
+        "B": "Solo la matrícula",
+        "C": "Presión, dibujo, daños y desgaste",
+        "D": "Solo el color de la carrocería"
+      },
+      "correctAnswer": "C",
+      "explanation": "Las condiciones de los neumáticos afectan dirección y frenado.",
+      "category": "Mecánica",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 8,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    },
+    {
+      "id": "GUIA-2026-060",
+      "question": "¿Cuál es la función principal del embrague en una caja manual?",
+      "options": {
+        "A": "Refrigerar directamente el radiador",
+        "B": "Aumentar la presión de los neumáticos",
+        "C": "Regular los semáforos",
+        "D": "Conectar y desconectar el motor de la transmisión"
+      },
+      "correctAnswer": "D",
+      "explanation": "El embrague permite gestionar la conexión entre motor y transmisión.",
+      "category": "Mecánica",
+      "source": {
+        "title": "Manual_Educacion_Vial_Archivoguia_Yacuiba.pdf",
+        "page": 8,
+        "type": "REDACTADA_A_PARTIR_DEL_MANUAL"
+      },
+      "verification": "REQUIERE_REVISION_EDITORIAL_Y_NORMATIVA",
+      "eligible": false,
+      "relatedChapter": null
+    }
+  ]
+}

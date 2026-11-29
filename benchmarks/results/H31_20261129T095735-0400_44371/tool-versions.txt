@@ -1,0 +1,4 @@
+Docker Engine: 29.9.2
+Docker Compose: 5.6.1
+MPI container OS: Ubuntu 24.04
+OpenMPI: Open MPI v4.1.6
