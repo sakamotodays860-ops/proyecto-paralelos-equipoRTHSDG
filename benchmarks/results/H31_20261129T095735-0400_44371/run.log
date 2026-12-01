@@ -1,0 +1,866 @@
+[2026-11-29T09:57:35-04:00] Campaña H31_20261129T095735-0400_44371; carga 1000 vehículos × 1000 pasos; 5 repeticiones por configuración.
+[2026-11-29T09:57:35-04:00] Se reutilizará el clúster Compose existente 'mpi-cluster' de este repositorio.
+[2026-11-29T09:57:35-04:00] Construyendo e iniciando el clúster MPI del repositorio.
+[2026-11-29T09:57:35-04:00] CMD: /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/scripts/cluster.sh up
+ Image neon-rush-mpi:local Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 593B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.00kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/ubuntu:24.04
+#3 DONE 1.0s
+
+#4 [ 1/13] FROM docker.io/library/ubuntu:24.04@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b
+#4 resolve docker.io/library/ubuntu:24.04@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 1.29kB done
+#5 DONE 0.0s
+
+#6 [ 3/13] RUN useradd --create-home --shell /bin/bash neon     && mkdir -p /etc/neon-rush /opt/neon-rush
+#6 CACHED
+
+#7 [ 5/13] COPY backend/CMakeLists.txt backend/README.md /opt/neon-rush/backend/
+#7 CACHED
+
+#8 [10/13] COPY infrastructure/mpi-cluster/scripts/cluster-entrypoint.sh /usr/local/bin/cluster-entrypoint
+#8 CACHED
+
+#9 [12/13] RUN chmod 0755 /usr/local/bin/cluster-entrypoint /usr/local/bin/run-mpi     && cmake -S /opt/neon-rush/backend -B /opt/neon-rush/build       -DCMAKE_BUILD_TYPE=Release       -DMPI_CXX_COMPILER=/usr/bin/mpicxx     && cmake --build /opt/neon-rush/build --parallel     && test -x /opt/neon-rush/build/neon_rush_api     && chown -R neon:neon /opt/neon-rush
+#9 CACHED
+
+#10 [ 2/13] RUN apt-get update     && apt-get install -y --no-install-recommends       build-essential       ca-certificates       cmake       iproute2       iputils-ping       libopenmpi-dev       openmpi-bin       openssh-client       openssh-server     && rm -rf /var/lib/apt/lists/*
+#10 CACHED
+
+#11 [ 4/13] WORKDIR /opt/neon-rush
+#11 CACHED
+
+#12 [ 6/13] COPY backend/include/ /opt/neon-rush/backend/include/
+#12 CACHED
+
+#13 [ 7/13] COPY backend/src/ /opt/neon-rush/backend/src/
+#13 CACHED
+
+#14 [ 8/13] COPY backend/tests/ /opt/neon-rush/backend/tests/
+#14 CACHED
+
+#15 [11/13] COPY infrastructure/mpi-cluster/scripts/run-mpi.sh /usr/local/bin/run-mpi
+#15 CACHED
+
+#16 [ 9/13] COPY infrastructure/mpi-cluster/config/hostfile /etc/neon-rush/hostfile
+#16 CACHED
+
+#17 [13/13] RUN OMPI_MCA_rmaps_base_oversubscribe=1     ctest --test-dir /opt/neon-rush/build --output-on-failure
+#17 CACHED
+
+#18 exporting to image
+#18 exporting layers done
+#18 exporting manifest sha256:264e76f1bc4047c2d6daff43aa42ce4f628c613764d5634367d36ec44026007e done
+#18 exporting config sha256:ff04ff50a27a2c22403d71074f4896292687d1633b1943495ce7f274e3348c6d done
+#18 exporting attestation manifest sha256:7a37960d194064367c767af74f42391c3ecc1ef016e9b27d1138164089ec1edc 0.0s done
+#18 exporting manifest list sha256:2c0b49e3b93a43b9b4fadacf09d71b5a8dc081be04b05f5c5a3699e06f19c435
+#18 exporting manifest list sha256:2c0b49e3b93a43b9b4fadacf09d71b5a8dc081be04b05f5c5a3699e06f19c435 0.0s done
+#18 naming to docker.io/library/neon-rush-mpi:local 0.0s done
+#18 unpacking to docker.io/library/neon-rush-mpi:local done
+#18 DONE 0.1s
+
+#19 resolving provenance for metadata file
+#19 DONE 0.0s
+ Image neon-rush-mpi:local Built
+ Container mpi-cluster-node3-1 Running
+ Container mpi-cluster-node1-1 Running
+ Container mpi-cluster-node2-1 Running
+ Container mpi-cluster-node1-1 Waiting
+ Container mpi-cluster-node1-1 Waiting
+ Container mpi-cluster-node1-1 Healthy
+ Container mpi-cluster-node1-1 Healthy
+ Container mpi-cluster-node3-1 Waiting
+ Container mpi-cluster-node1-1 Waiting
+ Container mpi-cluster-node2-1 Waiting
+ Container mpi-cluster-node1-1 Healthy
+ Container mpi-cluster-node2-1 Healthy
+ Container mpi-cluster-node3-1 Healthy
+NAME                  IMAGE                                                                     COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+mpi-cluster-node1-1   sha256:5cda0432d76d7c18c1e5d13e097d7487467ee95a638754eed7c157554d559ff0   "/usr/local/bin/clus…"   node1     15 minutes ago   Up 15 minutes (healthy)
+mpi-cluster-node2-1   sha256:5cda0432d76d7c18c1e5d13e097d7487467ee95a638754eed7c157554d559ff0   "/usr/local/bin/clus…"   node2     15 minutes ago   Up 15 minutes (healthy)
+mpi-cluster-node3-1   sha256:5cda0432d76d7c18c1e5d13e097d7487467ee95a638754eed7c157554d559ff0   "/usr/local/bin/clus…"   node3     15 minutes ago   Up 15 minutes (healthy)
+[2026-11-29T09:57:38-04:00] Ejecutando pruebas C++/MPI de la imagen y prueba distribuida existente.
+[2026-11-29T09:57:38-04:00] CMD: /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/scripts/cluster.sh test
+Internal ctest changing into directory: /opt/neon-rush/build
+Test project /opt/neon-rush/build
+    Start 1: neon_rush_simulation_tests
+1/4 Test #1: neon_rush_simulation_tests .......   Passed    0.03 sec
+    Start 2: neon_rush_mpi_tests_1
+2/4 Test #2: neon_rush_mpi_tests_1 ............   Passed    0.36 sec
+    Start 3: neon_rush_mpi_tests_2
+3/4 Test #3: neon_rush_mpi_tests_2 ............   Passed    0.33 sec
+    Start 4: neon_rush_mpi_tests_3
+4/4 Test #4: neon_rush_mpi_tests_3 ............   Passed    0.34 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   1.07 sec
+[PASS] distributed movement parity
+[PASS] cross-partition collision
+[PASS] overlap and repeatability
+[PASS] empty ranks and empty simulation
+[PASS] stable IDs and insertion ordering
+5/5 MPI tests passed with 3 process(es)
+[2026-11-29T09:57:40-04:00] Recopilando versiones efectivas de Docker/OpenMPI y sistema del contenedor.
+[2026-11-29T09:57:40-04:00] OpenMP: 1 hilos, repetición 1/5.
+[2026-11-29T09:57:40-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /opt/neon-rush/build/neon_rush_sim --mode compare --threads 1 --vehicles 1000 --steps 1000 --repetitions 1
+Comparable benchmark
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+OpenMP available processors: 8
+Matching state and collision counts: yes
+Sequential (threads=1)
+  Median movement time (s): 0.019642642
+  Median collision detection time (s): 0.399762470
+  Median total time (s): 0.428094927
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+OpenMP (threads=1)
+  Median movement time (s): 0.020605179
+  Median collision detection time (s): 0.392046861
+  Median total time (s): 0.436111941
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 0.981617073
+  Efficiency E(p): 0.981617073
+[2026-11-29T09:57:41-04:00] OpenMP: 1 hilos, repetición 2/5.
+[2026-11-29T09:57:41-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /opt/neon-rush/build/neon_rush_sim --mode compare --threads 1 --vehicles 1000 --steps 1000 --repetitions 1
+Comparable benchmark
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+OpenMP available processors: 8
+Matching state and collision counts: yes
+Sequential (threads=1)
+  Median movement time (s): 0.020269177
+  Median collision detection time (s): 0.413590518
+  Median total time (s): 0.442602526
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+OpenMP (threads=1)
+  Median movement time (s): 0.019690650
+  Median collision detection time (s): 0.401424396
+  Median total time (s): 0.445371841
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 0.993782016
+  Efficiency E(p): 0.993782016
+[2026-11-29T09:57:43-04:00] OpenMP: 1 hilos, repetición 3/5.
+[2026-11-29T09:57:43-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /opt/neon-rush/build/neon_rush_sim --mode compare --threads 1 --vehicles 1000 --steps 1000 --repetitions 1
+Comparable benchmark
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+OpenMP available processors: 8
+Matching state and collision counts: yes
+Sequential (threads=1)
+  Median movement time (s): 0.017784776
+  Median collision detection time (s): 0.375593310
+  Median total time (s): 0.400629538
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+OpenMP (threads=1)
+  Median movement time (s): 0.019022919
+  Median collision detection time (s): 0.361664260
+  Median total time (s): 0.404026968
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 0.991591081
+  Efficiency E(p): 0.991591081
+[2026-11-29T09:57:44-04:00] OpenMP: 1 hilos, repetición 4/5.
+[2026-11-29T09:57:44-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /opt/neon-rush/build/neon_rush_sim --mode compare --threads 1 --vehicles 1000 --steps 1000 --repetitions 1
+Comparable benchmark
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+OpenMP available processors: 8
+Matching state and collision counts: yes
+Sequential (threads=1)
+  Median movement time (s): 0.018669782
+  Median collision detection time (s): 0.384220068
+  Median total time (s): 0.410698945
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+OpenMP (threads=1)
+  Median movement time (s): 0.018861253
+  Median collision detection time (s): 0.366014772
+  Median total time (s): 0.406780809
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 1.009632057
+  Efficiency E(p): 1.009632057
+[2026-11-29T09:57:45-04:00] OpenMP: 1 hilos, repetición 5/5.
+[2026-11-29T09:57:45-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /opt/neon-rush/build/neon_rush_sim --mode compare --threads 1 --vehicles 1000 --steps 1000 --repetitions 1
+Comparable benchmark
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+OpenMP available processors: 8
+Matching state and collision counts: yes
+Sequential (threads=1)
+  Median movement time (s): 0.020740160
+  Median collision detection time (s): 0.424902295
+  Median total time (s): 0.454204580
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+OpenMP (threads=1)
+  Median movement time (s): 0.019601045
+  Median collision detection time (s): 0.381474815
+  Median total time (s): 0.424401109
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 1.070224772
+  Efficiency E(p): 1.070224772
+[2026-11-29T09:57:47-04:00] OpenMP: 2 hilos, repetición 1/5.
+[2026-11-29T09:57:47-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /opt/neon-rush/build/neon_rush_sim --mode compare --threads 2 --vehicles 1000 --steps 1000 --repetitions 1
+Comparable benchmark
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+OpenMP available processors: 8
+Matching state and collision counts: yes
+Sequential (threads=1)
+  Median movement time (s): 0.019129232
+  Median collision detection time (s): 0.410897174
+  Median total time (s): 0.438026082
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+OpenMP (threads=2)
+  Median movement time (s): 0.013006741
+  Median collision detection time (s): 0.290451954
+  Median total time (s): 0.323931903
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 1.352216555
+  Efficiency E(p): 0.676108278
+[2026-11-29T09:57:48-04:00] OpenMP: 2 hilos, repetición 2/5.
+[2026-11-29T09:57:48-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /opt/neon-rush/build/neon_rush_sim --mode compare --threads 2 --vehicles 1000 --steps 1000 --repetitions 1
+Comparable benchmark
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+OpenMP available processors: 8
+Matching state and collision counts: yes
+Sequential (threads=1)
+  Median movement time (s): 0.018326233
+  Median collision detection time (s): 0.373894894
+  Median total time (s): 0.399989029
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+OpenMP (threads=2)
+  Median movement time (s): 0.012682122
+  Median collision detection time (s): 0.299192338
+  Median total time (s): 0.335242317
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 1.193134067
+  Efficiency E(p): 0.596567033
+[2026-11-29T09:57:49-04:00] OpenMP: 2 hilos, repetición 3/5.
+[2026-11-29T09:57:49-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /opt/neon-rush/build/neon_rush_sim --mode compare --threads 2 --vehicles 1000 --steps 1000 --repetitions 1
+Comparable benchmark
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+OpenMP available processors: 8
+Matching state and collision counts: yes
+Sequential (threads=1)
+  Median movement time (s): 0.019196762
+  Median collision detection time (s): 0.392151943
+  Median total time (s): 0.418580383
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+OpenMP (threads=2)
+  Median movement time (s): 0.013467546
+  Median collision detection time (s): 0.317975866
+  Median total time (s): 0.356110406
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 1.175423060
+  Efficiency E(p): 0.587711530
+[2026-11-29T09:57:51-04:00] OpenMP: 2 hilos, repetición 4/5.
+[2026-11-29T09:57:51-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /opt/neon-rush/build/neon_rush_sim --mode compare --threads 2 --vehicles 1000 --steps 1000 --repetitions 1
+Comparable benchmark
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+OpenMP available processors: 8
+Matching state and collision counts: yes
+Sequential (threads=1)
+  Median movement time (s): 0.019410631
+  Median collision detection time (s): 0.388914535
+  Median total time (s): 0.416312369
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+OpenMP (threads=2)
+  Median movement time (s): 0.010397692
+  Median collision detection time (s): 0.253679849
+  Median total time (s): 0.283540781
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 1.468262758
+  Efficiency E(p): 0.734131379
+[2026-11-29T09:57:52-04:00] OpenMP: 2 hilos, repetición 5/5.
+[2026-11-29T09:57:52-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /opt/neon-rush/build/neon_rush_sim --mode compare --threads 2 --vehicles 1000 --steps 1000 --repetitions 1
+Comparable benchmark
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+OpenMP available processors: 8
+Matching state and collision counts: yes
+Sequential (threads=1)
+  Median movement time (s): 0.021338214
+  Median collision detection time (s): 0.433191449
+  Median total time (s): 0.464281834
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+OpenMP (threads=2)
+  Median movement time (s): 0.012009972
+  Median collision detection time (s): 0.292788572
+  Median total time (s): 0.325831110
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 1.424915607
+  Efficiency E(p): 0.712457804
+[2026-11-29T09:57:53-04:00] OpenMP: 4 hilos, repetición 1/5.
+[2026-11-29T09:57:53-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /opt/neon-rush/build/neon_rush_sim --mode compare --threads 4 --vehicles 1000 --steps 1000 --repetitions 1
+Comparable benchmark
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+OpenMP available processors: 8
+Matching state and collision counts: yes
+Sequential (threads=1)
+  Median movement time (s): 0.020670397
+  Median collision detection time (s): 0.438539468
+  Median total time (s): 0.468285399
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+OpenMP (threads=4)
+  Median movement time (s): 0.007949871
+  Median collision detection time (s): 0.244766237
+  Median total time (s): 0.272004686
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 1.721607837
+  Efficiency E(p): 0.430401959
+[2026-11-29T09:57:54-04:00] OpenMP: 4 hilos, repetición 2/5.
+[2026-11-29T09:57:55-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /opt/neon-rush/build/neon_rush_sim --mode compare --threads 4 --vehicles 1000 --steps 1000 --repetitions 1
+Comparable benchmark
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+OpenMP available processors: 8
+Matching state and collision counts: yes
+Sequential (threads=1)
+  Median movement time (s): 0.019568839
+  Median collision detection time (s): 0.391968516
+  Median total time (s): 0.419775495
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+OpenMP (threads=4)
+  Median movement time (s): 0.007312710
+  Median collision detection time (s): 0.236812139
+  Median total time (s): 0.260620873
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 1.610674886
+  Efficiency E(p): 0.402668722
+[2026-11-29T09:57:56-04:00] OpenMP: 4 hilos, repetición 3/5.
+[2026-11-29T09:57:56-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /opt/neon-rush/build/neon_rush_sim --mode compare --threads 4 --vehicles 1000 --steps 1000 --repetitions 1
+Comparable benchmark
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+OpenMP available processors: 8
+Matching state and collision counts: yes
+Sequential (threads=1)
+  Median movement time (s): 0.019299792
+  Median collision detection time (s): 0.410263062
+  Median total time (s): 0.437918924
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+OpenMP (threads=4)
+  Median movement time (s): 0.007007233
+  Median collision detection time (s): 0.235069763
+  Median total time (s): 0.260207419
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 1.682960946
+  Efficiency E(p): 0.420740236
+[2026-11-29T09:57:57-04:00] OpenMP: 4 hilos, repetición 4/5.
+[2026-11-29T09:57:57-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /opt/neon-rush/build/neon_rush_sim --mode compare --threads 4 --vehicles 1000 --steps 1000 --repetitions 1
+Comparable benchmark
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+OpenMP available processors: 8
+Matching state and collision counts: yes
+Sequential (threads=1)
+  Median movement time (s): 0.020811400
+  Median collision detection time (s): 0.407685918
+  Median total time (s): 0.437506122
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+OpenMP (threads=4)
+  Median movement time (s): 0.008174638
+  Median collision detection time (s): 0.246801213
+  Median total time (s): 0.273789917
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 1.597962872
+  Efficiency E(p): 0.399490718
+[2026-11-29T09:57:58-04:00] OpenMP: 4 hilos, repetición 5/5.
+[2026-11-29T09:57:58-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /opt/neon-rush/build/neon_rush_sim --mode compare --threads 4 --vehicles 1000 --steps 1000 --repetitions 1
+Comparable benchmark
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+OpenMP available processors: 8
+Matching state and collision counts: yes
+Sequential (threads=1)
+  Median movement time (s): 0.019977276
+  Median collision detection time (s): 0.420838433
+  Median total time (s): 0.449645633
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+OpenMP (threads=4)
+  Median movement time (s): 0.007571328
+  Median collision detection time (s): 0.247031794
+  Median total time (s): 0.271045471
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 1.658930626
+  Efficiency E(p): 0.414732657
+[2026-11-29T09:57:59-04:00] MPI: 1 procesos, repetición 1/5.
+[2026-11-29T09:57:59-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /usr/local/bin/run-mpi 1 /opt/neon-rush/build/neon_rush_sim --mode mpi-compare --vehicles 1000 --steps 1000 --repetitions 1
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+MPI processes: 1
+Mode: MPI comparison
+MPI rank placement:
+  rank 0: node1
+MPI (threads=1)
+  Median movement time (s): 0.020335408
+  Median collision detection time (s): 0.394306060
+  Median total time (s): 0.495632661
+  Median MPI communication time (s): 0.001415579
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Sequential/MPI state and collision pairs match: yes
+Sequential (threads=1)
+  Median movement time (s): 0.018855839
+  Median collision detection time (s): 0.389991613
+  Median total time (s): 0.417349707
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 0.842054489
+  Efficiency E(p): 0.842054489
+[2026-11-29T09:58:01-04:00] MPI: 1 procesos, repetición 2/5.
+[2026-11-29T09:58:01-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /usr/local/bin/run-mpi 1 /opt/neon-rush/build/neon_rush_sim --mode mpi-compare --vehicles 1000 --steps 1000 --repetitions 1
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+MPI processes: 1
+Mode: MPI comparison
+MPI rank placement:
+  rank 0: node1
+MPI (threads=1)
+  Median movement time (s): 0.020722787
+  Median collision detection time (s): 0.424617437
+  Median total time (s): 0.527269176
+  Median MPI communication time (s): 0.001597800
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Sequential/MPI state and collision pairs match: yes
+Sequential (threads=1)
+  Median movement time (s): 0.020571420
+  Median collision detection time (s): 0.414008856
+  Median total time (s): 0.443122861
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 0.840411086
+  Efficiency E(p): 0.840411086
+[2026-11-29T09:58:03-04:00] MPI: 1 procesos, repetición 3/5.
+[2026-11-29T09:58:03-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /usr/local/bin/run-mpi 1 /opt/neon-rush/build/neon_rush_sim --mode mpi-compare --vehicles 1000 --steps 1000 --repetitions 1
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+MPI processes: 1
+Mode: MPI comparison
+MPI rank placement:
+  rank 0: node1
+MPI (threads=1)
+  Median movement time (s): 0.019725138
+  Median collision detection time (s): 0.370083869
+  Median total time (s): 0.462205642
+  Median MPI communication time (s): 0.001274922
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Sequential/MPI state and collision pairs match: yes
+Sequential (threads=1)
+  Median movement time (s): 0.018133246
+  Median collision detection time (s): 0.384107618
+  Median total time (s): 0.409969589
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 0.886985254
+  Efficiency E(p): 0.886985254
+[2026-11-29T09:58:05-04:00] MPI: 1 procesos, repetición 4/5.
+[2026-11-29T09:58:05-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /usr/local/bin/run-mpi 1 /opt/neon-rush/build/neon_rush_sim --mode mpi-compare --vehicles 1000 --steps 1000 --repetitions 1
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+MPI processes: 1
+Mode: MPI comparison
+MPI rank placement:
+  rank 0: node1
+MPI (threads=1)
+  Median movement time (s): 0.019934372
+  Median collision detection time (s): 0.381954911
+  Median total time (s): 0.477807540
+  Median MPI communication time (s): 0.001356710
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Sequential/MPI state and collision pairs match: yes
+Sequential (threads=1)
+  Median movement time (s): 0.018868694
+  Median collision detection time (s): 0.395721235
+  Median total time (s): 0.422273069
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 0.883772301
+  Efficiency E(p): 0.883772301
+[2026-11-29T09:58:06-04:00] MPI: 1 procesos, repetición 5/5.
+[2026-11-29T09:58:06-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /usr/local/bin/run-mpi 1 /opt/neon-rush/build/neon_rush_sim --mode mpi-compare --vehicles 1000 --steps 1000 --repetitions 1
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+MPI processes: 1
+Mode: MPI comparison
+MPI rank placement:
+  rank 0: node1
+MPI (threads=1)
+  Median movement time (s): 0.020179162
+  Median collision detection time (s): 0.397347518
+  Median total time (s): 0.497040186
+  Median MPI communication time (s): 0.001474764
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Sequential/MPI state and collision pairs match: yes
+Sequential (threads=1)
+  Median movement time (s): 0.020440039
+  Median collision detection time (s): 0.416610307
+  Median total time (s): 0.446063030
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 0.897438562
+  Efficiency E(p): 0.897438562
+[2026-11-29T09:58:08-04:00] MPI: 2 procesos, repetición 1/5.
+[2026-11-29T09:58:08-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /usr/local/bin/run-mpi 2 /opt/neon-rush/build/neon_rush_sim --mode mpi-compare --vehicles 1000 --steps 1000 --repetitions 1
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+MPI processes: 2
+Mode: MPI comparison
+MPI rank placement:
+  rank 0: node1
+  rank 1: node2
+MPI (threads=2)
+  Median movement time (s): 0.010702646
+  Median collision detection time (s): 0.193216834
+  Median total time (s): 0.351488852
+  Median MPI communication time (s): 0.105631757
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857079
+  Sequential/MPI state and collision pairs match: yes
+Sequential (threads=1)
+  Median movement time (s): 0.020769921
+  Median collision detection time (s): 0.429783503
+  Median total time (s): 0.459159268
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 1.306326688
+  Efficiency E(p): 0.653163344
+[2026-11-29T09:58:10-04:00] MPI: 2 procesos, repetición 2/5.
+[2026-11-29T09:58:10-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /usr/local/bin/run-mpi 2 /opt/neon-rush/build/neon_rush_sim --mode mpi-compare --vehicles 1000 --steps 1000 --repetitions 1
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+MPI processes: 2
+Mode: MPI comparison
+MPI rank placement:
+  rank 0: node1
+  rank 1: node2
+MPI (threads=2)
+  Median movement time (s): 0.010579389
+  Median collision detection time (s): 0.185057438
+  Median total time (s): 0.344663053
+  Median MPI communication time (s): 0.104435182
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857079
+  Sequential/MPI state and collision pairs match: yes
+Sequential (threads=1)
+  Median movement time (s): 0.022493435
+  Median collision detection time (s): 0.463001953
+  Median total time (s): 0.495678620
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 1.438154208
+  Efficiency E(p): 0.719077104
+[2026-11-29T09:58:11-04:00] MPI: 2 procesos, repetición 3/5.
+[2026-11-29T09:58:11-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /usr/local/bin/run-mpi 2 /opt/neon-rush/build/neon_rush_sim --mode mpi-compare --vehicles 1000 --steps 1000 --repetitions 1
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+MPI processes: 2
+Mode: MPI comparison
+MPI rank placement:
+  rank 0: node1
+  rank 1: node2
+MPI (threads=2)
+  Median movement time (s): 0.010859388
+  Median collision detection time (s): 0.200356643
+  Median total time (s): 0.377914318
+  Median MPI communication time (s): 0.122867782
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857079
+  Sequential/MPI state and collision pairs match: yes
+Sequential (threads=1)
+  Median movement time (s): 0.020114175
+  Median collision detection time (s): 0.421977994
+  Median total time (s): 0.450748524
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 1.192726770
+  Efficiency E(p): 0.596363385
+[2026-11-29T09:58:13-04:00] MPI: 2 procesos, repetición 4/5.
+[2026-11-29T09:58:13-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /usr/local/bin/run-mpi 2 /opt/neon-rush/build/neon_rush_sim --mode mpi-compare --vehicles 1000 --steps 1000 --repetitions 1
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+MPI processes: 2
+Mode: MPI comparison
+MPI rank placement:
+  rank 0: node1
+  rank 1: node2
+MPI (threads=2)
+  Median movement time (s): 0.011106144
+  Median collision detection time (s): 0.201270711
+  Median total time (s): 0.366671798
+  Median MPI communication time (s): 0.118514363
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857079
+  Sequential/MPI state and collision pairs match: yes
+Sequential (threads=1)
+  Median movement time (s): 0.021663129
+  Median collision detection time (s): 0.432866536
+  Median total time (s): 0.463227578
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 1.263330260
+  Efficiency E(p): 0.631665130
+[2026-11-29T09:58:15-04:00] MPI: 2 procesos, repetición 5/5.
+[2026-11-29T09:58:15-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /usr/local/bin/run-mpi 2 /opt/neon-rush/build/neon_rush_sim --mode mpi-compare --vehicles 1000 --steps 1000 --repetitions 1
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+MPI processes: 2
+Mode: MPI comparison
+MPI rank placement:
+  rank 0: node1
+  rank 1: node2
+MPI (threads=2)
+  Median movement time (s): 0.010791194
+  Median collision detection time (s): 0.193002414
+  Median total time (s): 0.348574968
+  Median MPI communication time (s): 0.108745992
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857079
+  Sequential/MPI state and collision pairs match: yes
+Sequential (threads=1)
+  Median movement time (s): 0.020501396
+  Median collision detection time (s): 0.425650737
+  Median total time (s): 0.455025245
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 1.305387038
+  Efficiency E(p): 0.652693519
+[2026-11-29T09:58:16-04:00] MPI: 3 procesos, repetición 1/5.
+[2026-11-29T09:58:16-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /usr/local/bin/run-mpi 3 /opt/neon-rush/build/neon_rush_sim --mode mpi-compare --vehicles 1000 --steps 1000 --repetitions 1
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+MPI processes: 3
+Mode: MPI comparison
+MPI rank placement:
+  rank 0: node1
+  rank 1: node2
+  rank 2: node3
+MPI (threads=3)
+  Median movement time (s): 0.007821183
+  Median collision detection time (s): 0.126613368
+  Median total time (s): 0.384859646
+  Median MPI communication time (s): 0.232976103
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857099
+  Sequential/MPI state and collision pairs match: yes
+Sequential (threads=1)
+  Median movement time (s): 0.020285100
+  Median collision detection time (s): 0.426663098
+  Median total time (s): 0.455576063
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 1.183745991
+  Efficiency E(p): 0.394581997
+[2026-11-29T09:58:18-04:00] MPI: 3 procesos, repetición 2/5.
+[2026-11-29T09:58:18-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /usr/local/bin/run-mpi 3 /opt/neon-rush/build/neon_rush_sim --mode mpi-compare --vehicles 1000 --steps 1000 --repetitions 1
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+MPI processes: 3
+Mode: MPI comparison
+MPI rank placement:
+  rank 0: node1
+  rank 1: node2
+  rank 2: node3
+MPI (threads=3)
+  Median movement time (s): 0.007282666
+  Median collision detection time (s): 0.116734459
+  Median total time (s): 0.352117242
+  Median MPI communication time (s): 0.207324591
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857099
+  Sequential/MPI state and collision pairs match: yes
+Sequential (threads=1)
+  Median movement time (s): 0.024714905
+  Median collision detection time (s): 0.460650825
+  Median total time (s): 0.519456596
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 1.475237603
+  Efficiency E(p): 0.491745868
+[2026-11-29T09:58:20-04:00] MPI: 3 procesos, repetición 3/5.
+[2026-11-29T09:58:20-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /usr/local/bin/run-mpi 3 /opt/neon-rush/build/neon_rush_sim --mode mpi-compare --vehicles 1000 --steps 1000 --repetitions 1
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+MPI processes: 3
+Mode: MPI comparison
+MPI rank placement:
+  rank 0: node1
+  rank 1: node2
+  rank 2: node3
+MPI (threads=3)
+  Median movement time (s): 0.007708689
+  Median collision detection time (s): 0.124485156
+  Median total time (s): 0.390705276
+  Median MPI communication time (s): 0.238857604
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857099
+  Sequential/MPI state and collision pairs match: yes
+Sequential (threads=1)
+  Median movement time (s): 0.021627627
+  Median collision detection time (s): 0.440560311
+  Median total time (s): 0.471547340
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 1.206913162
+  Efficiency E(p): 0.402304387
+[2026-11-29T09:58:22-04:00] MPI: 3 procesos, repetición 4/5.
+[2026-11-29T09:58:22-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /usr/local/bin/run-mpi 3 /opt/neon-rush/build/neon_rush_sim --mode mpi-compare --vehicles 1000 --steps 1000 --repetitions 1
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+MPI processes: 3
+Mode: MPI comparison
+MPI rank placement:
+  rank 0: node1
+  rank 1: node2
+  rank 2: node3
+MPI (threads=3)
+  Median movement time (s): 0.007767649
+  Median collision detection time (s): 0.124617353
+  Median total time (s): 0.372724421
+  Median MPI communication time (s): 0.223004989
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857099
+  Sequential/MPI state and collision pairs match: yes
+Sequential (threads=1)
+  Median movement time (s): 0.021865953
+  Median collision detection time (s): 0.446441358
+  Median total time (s): 0.477913675
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 1.282217231
+  Efficiency E(p): 0.427405744
+[2026-11-29T09:58:23-04:00] MPI: 3 procesos, repetición 5/5.
+[2026-11-29T09:58:23-04:00] CMD: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml exec -T --user neon node1 /usr/local/bin/run-mpi 3 /opt/neon-rush/build/neon_rush_sim --mode mpi-compare --vehicles 1000 --steps 1000 --repetitions 1
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+MPI processes: 3
+Mode: MPI comparison
+MPI rank placement:
+  rank 0: node1
+  rank 1: node2
+  rank 2: node3
+MPI (threads=3)
+  Median movement time (s): 0.007451905
+  Median collision detection time (s): 0.118349365
+  Median total time (s): 0.354472890
+  Median MPI communication time (s): 0.210937572
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857099
+  Sequential/MPI state and collision pairs match: yes
+Sequential (threads=1)
+  Median movement time (s): 0.022165894
+  Median collision detection time (s): 0.436636385
+  Median total time (s): 0.468126299
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 1.320626520
+  Efficiency E(p): 0.440208840
+[2026-11-29T09:58:25-04:00] Benchmark terminado. Resultados: /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/benchmarks/results/H31_20261129T095735-0400_44371
+[2026-11-29T09:58:25-04:00] Para detener solo este clúster: docker compose -p mpi-cluster -f /home/helen/Descargas/conducir/neon-rush-1.2/neon-rush/infrastructure/mpi-cluster/compose.yaml down

@@ -1,0 +1,24 @@
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+MPI processes: 1
+Mode: MPI comparison
+MPI rank placement:
+  rank 0: node1
+MPI (threads=1)
+  Median movement time (s): 0.017747869
+  Median collision detection time (s): 0.346495434
+  Median total time (s): 0.430679894
+  Median MPI communication time (s): 0.001042633
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Sequential/MPI state and collision pairs match: yes
+Sequential (threads=1)
+  Median movement time (s): 0.018362746
+  Median collision detection time (s): 0.378458501
+  Median total time (s): 0.404923018
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 0.940194849
+  Efficiency E(p): 0.940194849

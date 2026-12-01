@@ -1,0 +1,21 @@
+Comparable benchmark
+Vehicles: 1000
+Steps: 1000
+Delta time: 0.016666667
+Repetitions: 1
+OpenMP available processors: 8
+Matching state and collision counts: yes
+Sequential (threads=1)
+  Median movement time (s): 0.019533765
+  Median collision detection time (s): 0.391424211
+  Median total time (s): 0.419184250
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+OpenMP (threads=1)
+  Median movement time (s): 0.019465717
+  Median collision detection time (s): 0.384875163
+  Median total time (s): 0.429394085
+  Collision pairs detected: 160718
+  State checksum: 7733111.973857103
+  Speedup S(p): 0.976222693
+  Efficiency E(p): 0.976222693
