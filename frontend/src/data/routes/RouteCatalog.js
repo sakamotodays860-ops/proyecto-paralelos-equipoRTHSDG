@@ -1,0 +1,14 @@
+/** Cached OSM driving candidates. Availability means loadable/conducible, not field-verified. */
+export const ROUTES = Object.freeze([
+  { id: 'ruta-9', name: 'Ruta 9 y Rotonda Los Libertadores', description: 'Tramo conectado desde la vía OSM de la rotonda hasta el extremo norte disponible del extracto.', start: 'Rotonda vial OSM way 46860941', destination: 'Ruta 9 hacia el norte; final del extracto conectado', type: 'Vía principal', difficulty: 'Fácil (estimada)', geometryStatus: 'prototype', available: true, mode: 'free', geometry: '/maps/yacuiba/ruta9-drive.json', thumbnail: '/maps/yacuiba/ruta9-thumbnail.svg', distanceKm: 0.60661, source: 'OpenStreetMap; extract 2026-11-23', validationStatus: 'Candidate 606.61 m; OSM turn restrictions and field review pending' },
+  { id: 'mercado-petrolero', name: 'Mercado Barrio Petrolero', description: 'Trayecto sobre calles OSM hasta una vía cercana al pin del usuario; no confirma el acceso o identidad del mercado.', start: 'Vía OSM próxima a Plaza de los Libertadores', destination: 'Vía OSM a 74.7 m del pin del usuario', type: 'Zona comercial', difficulty: 'Intermedia (estimada)', geometryStatus: 'prototype', available: true, mode: 'free', geometry: '/maps/yacuiba/mercado-petrolero-drive.json', thumbnail: '/maps/yacuiba/mercado-petrolero-thumbnail.svg', distanceKm: 1.08857, source: 'OpenStreetMap + pin del usuario; extract 2026-11-23', validationStatus: 'Candidate 1,088.57 m; market identity/access and turn restrictions pending' },
+  { id: 'centro-yacuiba', name: 'Centro de Yacuiba', description: 'Recorrido corto por calles vehiculares próximas a la Plaza 12 de Agosto, evitando las vías peatonales y el interior de la plaza.', start: 'Vía OSM junto al contorno de Plaza 12 de Agosto', destination: 'Tramo de práctica sobre vía OSM', type: 'Centro urbano', difficulty: 'Intermedia-avanzada (estimada)', geometryStatus: 'prototype', available: true, mode: 'free', geometry: '/maps/yacuiba/centro-yacuiba-drive.json', thumbnail: '/maps/yacuiba/centro-yacuiba-thumbnail.svg', distanceKm: 0.3734, source: 'OpenStreetMap; extract 2026-11-23', validationStatus: 'Candidate 373.40 m; turn restrictions and field review pending' }
+].map((route) => Object.freeze(route)));
+
+export function validateRouteCatalog(routes = ROUTES) {
+  return routes.length === 3 && new Set(routes.map(({ id }) => id)).size === 3 &&
+    routes.every(({ id, description, geometryStatus, available, geometry, thumbnail, distanceKm, start, destination, source, difficulty, mode }) =>
+      typeof id === 'string' && typeof description === 'string' && geometryStatus === 'prototype' && available === true && typeof geometry === 'string' &&
+      typeof thumbnail === 'string' && Number.isFinite(distanceKm) && distanceKm > 0 &&
+      typeof start === 'string' && typeof destination === 'string' && typeof source === 'string' && typeof difficulty === 'string' && mode === 'free');
+}

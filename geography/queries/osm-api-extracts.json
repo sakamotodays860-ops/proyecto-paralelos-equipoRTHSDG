@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "source": "OpenStreetMap API 0.6 /map",
+  "sourceUrl": "https://api.openstreetmap.org/api/0.6/map?bbox={west},{south},{east},{north}",
+  "retrievedAt": "2026-11-23T17:38:12Z",
+  "license": "ODbL-1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "areas": [
+    {
+      "id": "ruta9",
+      "rawPath": "geography/raw/ruta9/prototype-map.osm",
+      "bbox": [-63.6787, -21.998, -63.6695, -21.9904],
+      "bboxOrder": "west,south,east,north",
+      "anchor": {"label": "Rotonda de los Libertadores", "osmType": "way", "osmId": 46860941, "lat": -21.9946786, "lon": -63.6736472},
+      "prototypePath": {"osmWayId": 1482120643, "startNodeId": 3406353322, "lengthM": 300},
+      "purpose": "Small corridor containing the roundabout exit and mapped F9/RN9 carriageways"
+    },
+    {
+      "id": "mercado-petrolero",
+      "rawPath": "geography/raw/mercado-petrolero/candidate-map.osm",
+      "bbox": [-63.6808, -22.008, -63.6706, -21.998],
+      "bboxOrder": "west,south,east,north",
+      "anchor": {"label": "Mercado Campesino (OSM candidate)", "osmType": "way", "osmId": 628810849, "lat": -22.0030422, "lon": -63.6757103},
+      "identityStatus": "candidate-needs-local-review",
+      "purpose": "Candidate footprint and surrounding data; not yet asserted to be the current Nuevo Mercado Petrolero"
+    },
+    {
+      "id": "centro-yacuiba",
+      "rawPath": "geography/raw/centro-yacuiba/plaza-map.osm",
+      "bbox": [-63.6825, -22.018, -63.6732, -22.0095],
+      "bboxOrder": "west,south,east,north",
+      "anchor": {"label": "Plaza 12 de Agosto", "osmType": "way", "osmId": 333201692, "lat": -22.0137695, "lon": -63.6778352},
+      "purpose": "Mapped plaza footprint and nearby street/building geometry; no learning route defined"
+    }
+  ]
+}

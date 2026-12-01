@@ -1,0 +1,13 @@
+.git
+.github
+.agents
+node_modules
+**/node_modules
+frontend/dist
+backend/build
+benchmarks/results
+docs
+infrastructure/mpi-cluster
+*.zip
+.env*
+**/.env*

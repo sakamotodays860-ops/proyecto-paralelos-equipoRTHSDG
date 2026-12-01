@@ -1,0 +1,37 @@
+node_modules/
+dist/
+frontend/test-results/
+frontend/playwright-report/
+build/
+.env
+*.o
+*.log
+*.backup
+
+# Evidencias locales de Playwright
+frontend/artifacts/
+frontend/test-results/
+frontend/playwright-report/
+
+# Dependencias y compilaciones
+**/node_modules/
+**/dist/
+**/build/
+
+# Temporales
+*.log
+*.tmp
+.DS_Store
+
+# Credenciales
+.env
+.env.*
+!.env.example
+
+# Archivos temporales de Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Archivos temporales vacíos
+frontend/frontend@0.0.0
